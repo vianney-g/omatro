@@ -1245,8 +1245,8 @@ Played kings and queens each give ×2 mult.
 
 Gains ×1 mult when a face card is destroyed.
 
-- **Shows:** a cheetah running, flames behind: blazingly fast, never a portrait.
-- **Prompt:** a cheetah running blazingly fast, flames trailing behind it
+- **Shows:** a sneaker running on flames: blazingly fast, never a portrait.
+- **Prompt:** a sneaker dashing forward, flames trailing behind it
 
 # Oligarchy cards
 
