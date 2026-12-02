@@ -127,7 +127,7 @@ Rectangle {
                 Label {
                   text: parent.parent.suit === "blobs" ? "BLOB" : Labels.suit(parent.parent.suit)
                   color: parent.parent.suit === "blobs" ? Colors.muted
-                    : Labels.isRed(parent.parent.suit) ? Colors.urgent : Colors.foreground
+                    : Colors.suit(parent.parent.suit)
                   font.pixelSize: parent.parent.suit === "blobs" ? Style.font.body : Style.font.heading
                   font.bold: true
                 }

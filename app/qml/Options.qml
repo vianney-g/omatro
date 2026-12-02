@@ -2,7 +2,7 @@ import QtQuick
 import omatro
 
 // Settings (O, from anywhere): language, music and sound volumes, the
-// wallpaper, the speed of the animations, the guide (shown again); then every
+// theme (the system's, or one of the game's), the wallpaper, the speed of the animations, the guide (shown again); then every
 // key of the game.
 Rectangle {
   id: root
@@ -13,6 +13,10 @@ Rectangle {
   property real soundVolume: 0.5
   property bool wallpaper: true
   property int animationSpeed: 1
+  // The forced theme's id ("": the system's), and the built-in ones.
+  property string theme: ""
+  property var themes: []
+  signal themeSet(string id)
   signal toggleWallpaper()
   signal animationSpeedSet(int speed)
   signal guideAgain()
@@ -40,7 +44,7 @@ Rectangle {
     { title: "Anywhere", keys: [
       ["J, Shift+←/→", "choose a joker, move it"], ["X", "sell the chosen joker"],
       ["Ctrl+1-9", "apply a consumable"], ["Ctrl+Shift+1-9", "sell a consumable"],
-      ["I", "fastfetch"], ["P", "the deck"], ["A", "animation speed"], ["C", "collection"], ["Ctrl+N", "new game"], ["O", "settings"], ["Ctrl+Q", "quit"] ] },
+      ["I", "fastfetch"], ["P", "the deck"], ["A", "animation speed"], ["T", "theme"], ["C", "collection"], ["Ctrl+N", "new game"], ["O", "settings"], ["Ctrl+Q", "quit"] ] },
   ]
 
   // Key names as the keyboard reads in the language (Maj, Entrée…).
@@ -144,6 +148,38 @@ Rectangle {
           volume: root.soundVolume
           onToggled: root.toggleSounds()
           onVolumeChosen: function(v) { root.soundVolumeSet(v) }
+        }
+        Label { text: I18n.tr("Theme (T)"); color: Colors.muted }
+        Column {
+          spacing: Style.spacing.sm
+          Flow {
+            width: Style.space(560)
+            spacing: Style.spacing.md
+            Button {
+              compact: true
+              text: I18n.tr("System")
+              bordered: root.theme === ""
+              onClicked: root.themeSet("")
+            }
+            Repeater {
+              model: root.themes
+              Button {
+                compact: true
+                text: modelData.name
+                bordered: modelData.id === root.theme
+                onClicked: root.themeSet(modelData.id)
+              }
+            }
+          }
+          Repeater {
+            model: root.themes.filter(function(t) { return t.colorblind })
+            Label {
+              text: modelData.name + " · " + I18n.tr("colorblind-friendly")
+              color: Colors.muted
+              font.pixelSize: Style.font.caption
+              font.italic: true
+            }
+          }
         }
         Label { text: I18n.tr("Wallpaper (W)"); color: Colors.muted }
         Button {

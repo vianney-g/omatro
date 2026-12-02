@@ -1,0 +1,23 @@
+# Okabe Night: omatro's own theme, for colorblind players. Its hues come from
+# the Okabe-Ito palette, and each suit has its own colour, told apart with
+# protanopia, deuteranopia and tritanopia (see theme.rs's tests).
+mode = "dark"
+
+accent = "#19a1e6"
+muted = "#5b6170"
+
+background = "#15171e"
+foreground = "#e6e6ea"
+
+red = "#f2675a"
+yellow = "#ecb613"
+orange = "#e69f00"
+green = "#009e73"
+cyan = "#56b4e9"
+blue = "#19a1e6"
+magenta = "#cc79a7"
+
+spades = "#e6e6ea"
+hearts = "#f2675a"
+diamonds = "#19a1e6"
+clubs = "#ecb613"

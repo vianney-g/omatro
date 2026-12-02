@@ -17,4 +17,14 @@ QtObject {
   readonly property color cyan: OmarchyTheme.cyan
   readonly property color magenta: OmarchyTheme.magenta
   readonly property color orange: OmarchyTheme.orange
+  // The suits: the red and the text colour, unless the theme gives each its
+  // own (Okabe Night). A Binary Blob, with no suit, takes the text colour.
+  readonly property color hearts: OmarchyTheme.hearts
+  readonly property color diamonds: OmarchyTheme.diamonds
+  readonly property color clubs: OmarchyTheme.clubs
+  readonly property color spades: OmarchyTheme.spades
+  function suit(s) {
+    return s === "hearts" ? hearts : s === "diamonds" ? diamonds
+      : s === "clubs" ? clubs : s === "spades" ? spades : foreground
+  }
 }

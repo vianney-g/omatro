@@ -94,6 +94,7 @@ Window {
 
   // A game left in progress is offered first; otherwise, the deck choice.
   Component.onCompleted: {
+    OmarchyTheme.useTheme(settings.theme)
     var lang = settings.language || (Qt.locale().name.indexOf("fr") === 0 ? "fr" : "en")
     send({ cmd: "language", lang: lang })
     send({ cmd: "glossary" })
@@ -288,12 +289,24 @@ Window {
     property bool wallpaper: true
     // How fast the hands play out (A): 1, 2 or 4.
     property int animationSpeed: 1
+    // A built-in theme forced in place of the system's (T; "": the system's).
+    property string theme: ""
     // The guided first game: "" until the profile says whether a game was
     // ever played, then "on" or "off"; the steps read, comma-separated.
     property string guideState: ""
     property string guideSeen: ""
   }
   Binding { target: Style; property: "speed"; value: settings.animationSpeed }
+  Connections {
+    target: settings
+    function onThemeChanged() { OmarchyTheme.useTheme(settings.theme) }
+  }
+  // The built-in themes (T goes through them after the system's).
+  readonly property var themes: JSON.parse(OmarchyTheme.themes())
+  function nextTheme() {
+    var ids = [""].concat(themes.map(function(t) { return t.id }))
+    settings.theme = ids[(ids.indexOf(settings.theme) + 1) % ids.length]
+  }
 
   // ---- the guided first game (Guide): the step due now, if any, one at a
   // time, as the game gets to it. A step is read once: Enter or a click, or
@@ -1179,6 +1192,7 @@ Window {
       else if (k === Qt.Key_M && (event.modifiers & Qt.ShiftModifier)) root.toggleSounds()
       else if (k === Qt.Key_M) root.toggleMusic()
       else if (k === Qt.Key_W) settings.wallpaper = !settings.wallpaper
+      else if (k === Qt.Key_T) root.nextTheme()
       else if (k === Qt.Key_A) root.nextAnimationSpeed()
       // A guide bubble: Enter reads it, Escape skips the guide.
       else if (root.guideStep !== "" && (k === Qt.Key_Return || k === Qt.Key_Enter)) root.guideMarkRead(root.guideStep)
@@ -2567,6 +2581,9 @@ Window {
       soundVolume: settings.soundVolume
       wallpaper: settings.wallpaper
       animationSpeed: settings.animationSpeed
+      theme: settings.theme
+      themes: root.themes
+      onThemeSet: function(id) { settings.theme = id }
       onGuideAgain: { root.guideAgain(); root.optionsOpen = false }
       onToggleWallpaper: settings.wallpaper = !settings.wallpaper
       onAnimationSpeedSet: function(speed) { settings.animationSpeed = speed }

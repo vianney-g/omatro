@@ -1,6 +1,7 @@
 //! Reading the active Omarchy theme: palette from `colors.toml` and font size
 //! from `shell.toml`, as the shell does. Elsewhere than on Omarchy, its
-//! defaults: Tokyo Night, font size 12, square corners.
+//! defaults: Tokyo Night, font size 12, square corners. The settings can also
+//! force one of the themes the game comes with (`BUILT_IN`, in `app/themes/`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -22,6 +23,13 @@ pub struct Palette {
     pub cyan: String,
     pub magenta: String,
     pub orange: String,
+    /// The suits' colours: the red for hearts and diamonds, the text colour
+    /// for clubs and spades, unless the theme gives each its own (`hearts`,
+    /// `diamonds`, `clubs`, `spades`: Okabe Night).
+    pub hearts: String,
+    pub diamonds: String,
+    pub clubs: String,
+    pub spades: String,
 }
 
 impl Default for Palette {
@@ -38,25 +46,77 @@ impl Default for Palette {
             cyan: "#5a9aa0".into(),
             magenta: "#9a6a9a".into(),
             orange: "#c87a40".into(),
+            hearts: "#a55555".into(),
+            diamonds: "#a55555".into(),
+            clubs: "#cacccc".into(),
+            spades: "#cacccc".into(),
         }
     }
 }
 
-/// The colours of Tokyo Night, the theme a new Omarchy install starts with:
-/// used when there is no Omarchy theme at all (another system), so that
-/// the game still looks like Omarchy there.
-const DEFAULT_THEME: &str = r##"
-accent = "#7aa2f7"
-muted = "#414868"
-background = "#1a1b26"
-foreground = "#a9b1d6"
-red = "#f7768e"
-yellow = "#e0af68"
-orange = "#eb927b"
-green = "#9ece6a"
-cyan = "#449dab"
-magenta = "#ad8ee6"
-"##;
+/// A theme the game comes with, which the settings can force in place of
+/// the system's.
+pub struct BuiltIn {
+    /// Its id in the settings.
+    pub id: &'static str,
+    pub name: &'static str,
+    /// Made for colorblind players (the settings say so).
+    pub colorblind: bool,
+    /// Its `colors.toml`.
+    pub colors: &'static str,
+}
+
+/// Six of Omarchy's themes (their `colors.toml`, as Omarchy has them), and
+/// Okabe Night, the game's own, for colorblind players.
+pub const BUILT_IN: [BuiltIn; 7] = [
+    BuiltIn {
+        id: "tokyo-night",
+        name: "Tokyo Night",
+        colorblind: false,
+        colors: include_str!("../themes/tokyo-night.toml"),
+    },
+    BuiltIn {
+        id: "catppuccin",
+        name: "Catppuccin",
+        colorblind: false,
+        colors: include_str!("../themes/catppuccin.toml"),
+    },
+    BuiltIn {
+        id: "gruvbox",
+        name: "Gruvbox",
+        colorblind: false,
+        colors: include_str!("../themes/gruvbox.toml"),
+    },
+    BuiltIn {
+        id: "nord",
+        name: "Nord",
+        colorblind: false,
+        colors: include_str!("../themes/nord.toml"),
+    },
+    BuiltIn {
+        id: "rose-pine",
+        name: "Rosé Pine",
+        colorblind: false,
+        colors: include_str!("../themes/rose-pine.toml"),
+    },
+    BuiltIn {
+        id: "catppuccin-latte",
+        name: "Catppuccin Latte",
+        colorblind: false,
+        colors: include_str!("../themes/catppuccin-latte.toml"),
+    },
+    BuiltIn {
+        id: "okabe-night",
+        name: "Okabe Night",
+        colorblind: true,
+        colors: include_str!("../themes/okabe-night.toml"),
+    },
+];
+
+/// Tokyo Night, the theme a new Omarchy install starts with: used when there
+/// is no Omarchy theme at all (another system), so that the game still looks
+/// like Omarchy there.
+const DEFAULT_THEME: &str = BUILT_IN[0].colors;
 
 /// `key = "#rrggbb"` pairs of a TOML color file.
 fn colors(text: &str) -> impl Iterator<Item = (&str, &str)> {
@@ -78,6 +138,7 @@ impl Palette {
         let (mut accent, mut muted, mut fg, mut bg) = (None, None, None, None);
         let (mut c0, mut c4, mut c7, mut c8) = (None, None, None, None);
         let (mut orange, mut yellow) = (None, None);
+        let mut suits: [Option<String>; 4] = Default::default();
         for (key, value) in colors(text) {
             let hex = Some(value.to_string());
             match key {
@@ -98,6 +159,10 @@ impl Palette {
                 "cyan" | "color6" => p.cyan = value.to_string(),
                 "magenta" | "color5" => p.magenta = value.to_string(),
                 "orange" => orange = hex,
+                "hearts" => suits[0] = hex,
+                "diamonds" => suits[1] = hex,
+                "clubs" => suits[2] = hex,
+                "spades" => suits[3] = hex,
                 _ => {}
             }
         }
@@ -114,6 +179,11 @@ impl Palette {
         if let Some(v) = orange.or(yellow) {
             p.orange = v;
         }
+        let [hearts, diamonds, clubs, spades] = suits;
+        p.hearts = hearts.unwrap_or_else(|| p.urgent.clone());
+        p.diamonds = diamonds.unwrap_or_else(|| p.urgent.clone());
+        p.clubs = clubs.unwrap_or_else(|| p.foreground.clone());
+        p.spades = spades.unwrap_or_else(|| p.foreground.clone());
         p
     }
 
@@ -188,22 +258,32 @@ pub struct Theme {
 }
 
 impl Theme {
-    pub fn load() -> Theme {
+    /// The system's theme, or the built-in one the settings force (by id;
+    /// "" or an unknown id: the system's). A forced theme shows no wallpaper,
+    /// which goes with the system's colours.
+    pub fn load(forced: &str) -> Theme {
+        let built_in = BUILT_IN.iter().find(|t| t.id == forced);
         let dir = theme_dir();
         // The machine setting wins over the theme's, as in the shell.
         let user_shell = read(&home().join(".config/omarchy/shell.toml"));
         let theme_shell = read(&dir.join("shell.toml"));
         Theme {
-            palette: Palette::of_theme(
-                std::fs::read_to_string(dir.join("colors.toml"))
-                    .ok()
-                    .as_deref(),
-            ),
+            palette: match built_in {
+                Some(theme) => Palette::parse(theme.colors),
+                None => Palette::of_theme(
+                    std::fs::read_to_string(dir.join("colors.toml"))
+                        .ok()
+                        .as_deref(),
+                ),
+            },
             font_base_size: font_base_size(&user_shell)
                 .or_else(|| font_base_size(&theme_shell))
                 .unwrap_or(12),
             corner_radius: hyprland_rounding().unwrap_or(0),
-            wallpaper: wallpaper_url(&wallpaper_link()),
+            wallpaper: match built_in {
+                Some(_) => String::new(),
+                None => wallpaper_url(&wallpaper_link()),
+            },
         }
     }
 }
@@ -261,6 +341,10 @@ mod tests {
                 urgent: "#d1512f".into(),
                 muted: "#8a6f52".into(),
                 warm: Palette::default().warm,
+                hearts: "#d1512f".into(),
+                diamonds: "#d1512f".into(),
+                clubs: "#f4e4c8".into(),
+                spades: "#f4e4c8".into(),
                 ..Palette::default()
             }
         );
@@ -342,6 +426,136 @@ mod tests {
         );
         // A theme's own file, even a sparse one, keeps the shell's fallbacks.
         assert_eq!(Palette::of_theme(Some("")), Palette::parse(""));
+    }
+
+    /// Linear-light sRGB of `#rrggbb`.
+    fn linear(hex: &str) -> [f64; 3] {
+        let channel = |i: usize| {
+            let c = u8::from_str_radix(&hex[i..i + 2], 16).unwrap() as f64 / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        [channel(1), channel(3), channel(5)]
+    }
+
+    fn luminance([r, g, b]: [f64; 3]) -> f64 {
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+
+    /// WCAG contrast ratio of two colours.
+    fn contrast(a: &str, b: &str) -> f64 {
+        let (a, b) = (luminance(linear(a)), luminance(linear(b)));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    /// How a colour looks with a colour vision deficiency (Machado et al.,
+    /// 2009, full severity), as CIELAB.
+    fn seen(hex: &str, vision: &[[f64; 3]; 3]) -> [f64; 3] {
+        let c = linear(hex);
+        let [r, g, b] =
+            vision.map(|row| (row[0] * c[0] + row[1] * c[1] + row[2] * c[2]).clamp(0.0, 1.0));
+        let f = |t: f64| {
+            if t > 0.008856 {
+                t.cbrt()
+            } else {
+                7.787 * t + 16.0 / 116.0
+            }
+        };
+        let x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+        let y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+        let z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+        [116.0 * y - 16.0, 500.0 * (x - y), 200.0 * (y - z)]
+    }
+
+    const VISIONS: [(&str, [[f64; 3]; 3]); 4] = [
+        (
+            "normal",
+            [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        ),
+        (
+            "protanopia",
+            [
+                [0.152286, 1.052583, -0.204868],
+                [0.114503, 0.786281, 0.099216],
+                [-0.003882, -0.048116, 1.051998],
+            ],
+        ),
+        (
+            "deuteranopia",
+            [
+                [0.367322, 0.860646, -0.227968],
+                [0.280085, 0.672501, 0.047413],
+                [-0.011820, 0.042940, 0.968881],
+            ],
+        ),
+        (
+            "tritanopia",
+            [
+                [1.255528, -0.076749, -0.178779],
+                [-0.078411, 0.930809, 0.147602],
+                [0.004733, 0.691367, 0.303900],
+            ],
+        ),
+    ];
+
+    #[test]
+    fn suits_take_the_red_and_the_text_colour_unless_given() {
+        let p = Palette::of_theme(None);
+        assert_eq!([&p.hearts, &p.diamonds], [&p.urgent, &p.urgent]);
+        assert_eq!([&p.clubs, &p.spades], [&p.foreground, &p.foreground]);
+        let p = Palette::parse("red = \"#ff0000\"\nclubs = \"#00ff00\"\n");
+        assert_eq!([&p.hearts, &p.clubs], ["#ff0000", "#00ff00"]);
+    }
+
+    #[test]
+    fn built_in_themes_are_readable() {
+        for theme in &BUILT_IN {
+            let p = Palette::parse(theme.colors);
+            assert!(theme.colors.contains("background"), "{}", theme.id);
+            let bg = &p.background;
+            assert!(contrast(&p.foreground, bg) >= 4.5, "{}: text", theme.id);
+            for (what, colour) in [
+                ("accent", &p.accent),
+                ("red", &p.urgent),
+                ("hearts", &p.hearts),
+                ("diamonds", &p.diamonds),
+                ("clubs", &p.clubs),
+                ("spades", &p.spades),
+            ] {
+                let ratio = contrast(colour, bg);
+                assert!(ratio >= 3.0, "{}: {what} at {ratio:.1}:1", theme.id);
+            }
+        }
+        assert_eq!(Palette::of_theme(None), Palette::parse(BUILT_IN[0].colors));
+    }
+
+    #[test]
+    fn okabe_night_tells_the_suits_apart_in_every_vision() {
+        for theme in BUILT_IN.iter().filter(|t| t.colorblind) {
+            let p = Palette::parse(theme.colors);
+            let suits = [&p.hearts, &p.diamonds, &p.clubs, &p.spades];
+            for (vision, matrix) in &VISIONS {
+                for (i, a) in suits.iter().enumerate() {
+                    for b in &suits[i + 1..] {
+                        let (a, b) = (seen(a, matrix), seen(b, matrix));
+                        let distance = (0..3).map(|k| (a[k] - b[k]).powi(2)).sum::<f64>().sqrt();
+                        assert!(distance >= 30.0, "{}: {vision}: {distance:.0}", theme.id);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_forced_theme_wins_over_the_system() {
+        let okabe = Theme::load("okabe-night");
+        assert_eq!(okabe.palette, Palette::parse(BUILT_IN[6].colors));
+        assert_eq!(okabe.wallpaper, "");
+        // An unknown id (a theme since removed) leaves the system's.
+        assert_eq!(Theme::load("gone").palette, Theme::load("").palette);
     }
 
     #[test]

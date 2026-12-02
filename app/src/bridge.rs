@@ -26,7 +26,8 @@ pub mod qobject {
     }
 
     extern "RustQt" {
-        /// The active Omarchy theme, reloaded when it changes.
+        /// The active Omarchy theme, reloaded when it changes, or the
+        /// built-in theme the settings force.
         #[qobject]
         #[qml_element]
         #[qml_singleton]
@@ -40,6 +41,10 @@ pub mod qobject {
         #[qproperty(QColor, cyan)]
         #[qproperty(QColor, magenta)]
         #[qproperty(QColor, orange)]
+        #[qproperty(QColor, hearts)]
+        #[qproperty(QColor, diamonds)]
+        #[qproperty(QColor, clubs)]
+        #[qproperty(QColor, spades)]
         #[qproperty(i32, font_base_size, cxx_name = "fontBaseSize")]
         #[qproperty(i32, corner_radius, cxx_name = "cornerRadius")]
         #[qproperty(QString, wallpaper)]
@@ -48,6 +53,15 @@ pub mod qobject {
         /// Reloads the theme if its files have changed.
         #[qinvokable]
         fn refresh(self: Pin<&mut OmarchyTheme>);
+
+        /// Forces a built-in theme by id ("": the system's again).
+        #[qinvokable]
+        #[cxx_name = "useTheme"]
+        fn use_theme(self: Pin<&mut OmarchyTheme>, id: &QString);
+
+        /// The built-in themes, as JSON: `[{"id", "name", "colorblind"}]`.
+        #[qinvokable]
+        fn themes(self: &OmarchyTheme) -> QString;
     }
 
     impl cxx_qt::Initialize for OmarchyTheme {}
@@ -109,10 +123,16 @@ pub struct ThemeRust {
     cyan: QColor,
     magenta: QColor,
     orange: QColor,
+    hearts: QColor,
+    diamonds: QColor,
+    clubs: QColor,
+    spades: QColor,
     font_base_size: i32,
     corner_radius: i32,
     wallpaper: QString,
     fingerprint: Vec<(PathBuf, Option<SystemTime>)>,
+    /// The built-in theme forced by the settings ("": the system's).
+    forced: String,
 }
 
 impl Default for ThemeRust {
@@ -128,10 +148,15 @@ impl Default for ThemeRust {
             cyan: QColor::default(),
             magenta: QColor::default(),
             orange: QColor::default(),
+            hearts: QColor::default(),
+            diamonds: QColor::default(),
+            clubs: QColor::default(),
+            spades: QColor::default(),
             font_base_size: 12,
             corner_radius: 0,
             wallpaper: QString::default(),
             fingerprint: Vec::new(),
+            forced: String::new(),
         }
     }
 }
@@ -158,7 +183,7 @@ impl qobject::OmarchyTheme {
             font_base_size,
             corner_radius,
             wallpaper,
-        } = Theme::load();
+        } = Theme::load(&self.forced);
         self.as_mut().set_background(color(&palette.background));
         self.as_mut().set_foreground(color(&palette.foreground));
         self.as_mut().set_accent(color(&palette.accent));
@@ -169,8 +194,32 @@ impl qobject::OmarchyTheme {
         self.as_mut().set_cyan(color(&palette.cyan));
         self.as_mut().set_magenta(color(&palette.magenta));
         self.as_mut().set_orange(color(&palette.orange));
+        self.as_mut().set_hearts(color(&palette.hearts));
+        self.as_mut().set_diamonds(color(&palette.diamonds));
+        self.as_mut().set_clubs(color(&palette.clubs));
+        self.as_mut().set_spades(color(&palette.spades));
         self.as_mut().set_font_base_size(font_base_size);
         self.as_mut().set_corner_radius(corner_radius);
         self.as_mut().set_wallpaper(QString::from(&wallpaper));
+    }
+
+    pub fn use_theme(mut self: Pin<&mut Self>, id: &QString) {
+        let id = String::from(id);
+        if id == self.forced {
+            return;
+        }
+        let mut rust = self.as_mut().rust_mut();
+        rust.forced = id;
+        // Reloads even though no file changed.
+        rust.fingerprint.clear();
+        self.refresh();
+    }
+
+    pub fn themes(&self) -> QString {
+        let themes: Vec<_> = theme::BUILT_IN
+            .iter()
+            .map(|t| serde_json::json!({ "id": t.id, "name": t.name, "colorblind": t.colorblind }))
+            .collect();
+        QString::from(&serde_json::Value::from(themes).to_string())
     }
 }

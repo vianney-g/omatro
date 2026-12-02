@@ -13,7 +13,12 @@ A standalone Qt Quick application, like omawrite or omacut, but written in Rust
 - `app/`: the application. The QML is embedded in the binary, and the engine is called
   directly, with the same JSON protocol. The active Omarchy theme (colors from
   `colors.toml`, font size from `shell.toml`, Hyprland rounding) is reloaded as soon as
-  it changes. Elsewhere, the game wears Omarchy's default theme, Tokyo Night.
+  it changes. Elsewhere, the game wears Omarchy's default theme, Tokyo Night. The
+  settings (T) can force one of the themes it comes with: six of Omarchy's (Tokyo
+  Night, Catppuccin, Gruvbox, Nord, Rosé Pine, Catppuccin Latte, whose colours come
+  from Omarchy, MIT) and Okabe Night, colorblind-friendly: built on the Okabe-Ito
+  palette, it gives each suit its own colour, told apart with every kind of colour
+  blindness.
 - `pkgbuild/`: launcher entry and icon.
 
 ![The game following the Omarchy theme as it changes, through ten themes](docs/themes.gif)

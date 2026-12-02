@@ -27,7 +27,6 @@ function rank(r) { return r <= 10 ? String(r) : ["J", "Q", "K", "A"][r - 11] }
 
 function suit(s) { return SUITS[s] || "" }
 
-function isRed(s) { return s === "hearts" || s === "diamonds" }
 
 // English number format: 12,345 and 2.5, then 1.234e11 past a hundred billion.
 // Infinite targets come from the engine as null.

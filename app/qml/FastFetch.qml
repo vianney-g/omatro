@@ -191,7 +191,7 @@ Rectangle {
               Label {
                 width: Style.space(18)
                 text: Labels.suit(parent.suit)
-                color: Labels.isRed(parent.suit) ? Colors.urgent : Colors.foreground
+                color: Colors.suit(parent.suit)
               }
               // Modified cards stand out, in the accent colour.
               Label {

@@ -68,7 +68,13 @@ A Cargo workspace with two crates:
   (`~/.local/state/omarchy/current/theme/colors.toml`, `~/.config/omarchy/shell.toml`,
   rounding via `hyprctl`; without an Omarchy theme, the colours of Tokyo Night,
   Omarchy's default, in `DEFAULT_THEME`); `Main.qml` calls `refresh()` on a timer, which only reloads
-  when the fingerprint (modification times) has changed.
+  when the fingerprint (modification times) has changed. The settings (T) can force a
+  built-in theme instead (`BUILT_IN`, palettes in `app/themes/`, `useTheme(id)`; no
+  wallpaper then): six of Omarchy's, copied as they are, and Okabe Night, for
+  colorblind players. A theme may give each suit its own colour (`hearts`, `diamonds`,
+  `clubs`, `spades` in its TOML; else the red and the text colour): QML colours suits
+  only through `Colors.suit(s)`. `theme.rs`'s tests check every built-in theme's
+  contrast, and that Okabe Night's suits stay apart under simulated colour blindness.
 - QML (`app/qml/`): embedded in the binary as the `omatro` module. Every new QML file
   must be declared in `app/build.rs` (singletons with `.singleton(true)`, `.js` files
   via `qrc_resources`). Displayed names come from the engine (`name()` of jokers,

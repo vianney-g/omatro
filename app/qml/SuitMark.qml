@@ -48,7 +48,7 @@ Item {
     }
   }
 
-  function inkOf(s) { return Labels.isRed(s) ? Colors.urgent : Colors.foreground }
+  function inkOf(s) { return Colors.suit(s) }
 
   // The enhancement scored.
   function activate() {

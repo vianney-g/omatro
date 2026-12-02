@@ -3,8 +3,9 @@ import QtQuick.Effects
 import omatro
 import "Labels.js" as Labels
 
-// A playing card: hearts and diamonds in the theme's urgent color, spades and
-// clubs in its text color. Its enhancement shows in the suit symbol in the
+// A playing card, in its suit's colour (Colors.suit: the theme's red for
+// hearts and diamonds, its text colour for spades and clubs, unless the theme
+// gives each suit its own). Its enhancement shows in the suit symbol in the
 // middle (SuitMark, which also tints the card in its hue), its seal as a
 // symbol in the corner, its edition as a tag at the top; hovering it explains
 // them.
@@ -36,7 +37,7 @@ Item {
 
   readonly property bool blob: card !== null && card.enhancement === "binary_blob"
   readonly property color ink: blob ? Colors.muted
-    : card && Labels.isRed(card.suit) ? Colors.urgent : Colors.foreground
+    : card ? Colors.suit(card.suit) : Colors.foreground
   readonly property string suitText: card && !blob ? Labels.suit(card.suit) : ""
   readonly property string rankText: card && !blob ? Labels.rank(card.rank) : ""
 
