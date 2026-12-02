@@ -5,6 +5,7 @@
     art.py colors IMAGE                lists its colours, and the nearest letters
     art.py import ID IMAGE [--map rrggbb=x,...] [--crop 64] [--key ...] [--outline k]
     art.py preview ID... [-o FILE] [--themes a,b,c]
+    art.py vpreview ID... [-o FILE] [--themes a,b,c]   vector drawings, beside the pixel ones
 
 A drawing is a grid of palette letters (build.rs, ART_PALETTE): a joker's is
 64 × 64 (an upscaled image is brought back to its own size, then cut around
@@ -285,6 +286,66 @@ def cmd_preview(args):
     print(f"{out}: {', '.join(args.ids)} on {', '.join(names)}")
 
 
+# ---------------------------------------------------------------- vector
+
+def vector_path(art_id):
+    sub = art_id if "/" in art_id else f"jokers/{art_id}"
+    return os.path.join(HERE, "vector", sub + ".svg")
+
+
+def themed_svg(svg, cols):
+    """The SVG with the reference colours (palette.hex) swapped for a theme's."""
+    ref = [l.strip().lower() for l in open(os.path.join(HERE, "palette.hex")) if l.strip()]
+    table = {h: "#%02x%02x%02x" % cols[i] for i, h in enumerate(ref)}
+    return re.sub(r"#([0-9a-fA-F]{6})\b", lambda m: table.get(m.group(1).lower(), m.group(0)), svg)
+
+
+def cmd_vpreview(args):
+    import subprocess, io
+    names = args.themes.split(",")
+    themes = [colours(omarchy_theme(n)) for n in names]
+    scale = args.scale
+    tw = 72 * scale
+    pixel = [os.path.exists(art_path(i)) for i in args.ids]
+    cols_per_theme = 2 if any(pixel) and not args.alone else 1
+    rows_h = []
+    for i in args.ids:
+        m = re.search(r'viewBox="0 0 (\d+) (\d+)"', open(vector_path(i)).read())
+        rows_h.append(int(m.group(2)) + 8)
+    img = Image.new("RGB", (tw * cols_per_theme * len(themes), sum(rows_h) * scale))
+    for ti, cols in enumerate(themes):
+        face = mix(cols[3], cols[1], 0.10)
+        y0 = 0
+        for ai, art_id in enumerate(args.ids):
+            th = rows_h[ai] * scale
+            svg = themed_svg(open(vector_path(art_id)).read(), cols)
+            vb = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg)
+            w, h = int(vb.group(1)), int(vb.group(2))
+            png = subprocess.run(["rsvg-convert", "-w", str(w * scale), "-h", str(h * scale)],
+                                 input=svg.encode(), capture_output=True, check=True).stdout
+            art = Image.open(io.BytesIO(png)).convert("RGBA")
+            x0 = ti * tw * cols_per_theme
+            tile = Image.new("RGBA", (tw, th), face + (255,))
+            tile.alpha_composite(art, ((tw - art.width) // 2, (th - art.height) // 2))
+            img.paste(tile.convert("RGB"), (x0, y0))
+            if cols_per_theme == 2:
+                tile = Image.new("RGB", (tw, th), face)
+                if pixel[ai]:
+                    rows = read_art(art_id)
+                    small = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+                    for y, row in enumerate(rows):
+                        for x, ch in enumerate(row):
+                            if ch != ".":
+                                small.putpixel((x, y), cols[LETTERS.index(ch) - 1] + (255,))
+                    big = small.resize((small.width * scale, small.height * scale), Image.NEAREST)
+                    tile.paste(big, ((tw - big.width) // 2, (th - big.height) // 2), big)
+                img.paste(tile, (x0 + tw, y0))
+            y0 += th
+    out = args.output or "/tmp/omatro-vector.png"
+    img.save(out)
+    print(f"{out}: {', '.join(args.ids)} on {', '.join(names)}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -305,8 +366,15 @@ def main():
     v.add_argument("-o", "--output")
     v.add_argument("--themes", default="tokyo-night,catppuccin-latte,gruvbox,rose-pine")
     v.add_argument("--scale", type=int, default=5)
+    vv = sub.add_parser("vpreview", help="render vector drawings (art/vector) on Omarchy themes, beside the pixel ones")
+    vv.add_argument("ids", nargs="+")
+    vv.add_argument("-o", "--output")
+    vv.add_argument("--themes", default="tokyo-night,catppuccin-latte,gruvbox,rose-pine")
+    vv.add_argument("--scale", type=int, default=4)
+    vv.add_argument("--alone", action="store_true", help="without the pixel drawings")
     args = p.parse_args()
-    {"palette": cmd_palette, "colors": cmd_colors, "import": cmd_import, "preview": cmd_preview}[args.cmd](args)
+    {"palette": cmd_palette, "colors": cmd_colors, "import": cmd_import, "preview": cmd_preview,
+     "vpreview": cmd_vpreview}[args.cmd](args)
 
 
 if __name__ == "__main__":

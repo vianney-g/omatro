@@ -141,3 +141,22 @@ They were made with Retro Diffusion from each theme's own wallpaper
 | Hackerman | `1-synth-scape` |
 | Ethereal | `1-cosmic` |
 | Flexoki Light | `1-orb` |
+
+# Vector drawings (experiment)
+
+`vector/<family>/<id>.svg` (`vector/jokers/uptime.svg`) replaces the pixel
+drawing of the same item while the vector style is on (V). Draw them with the
+reference colours of `palette.hex` only, each standing for its letter: any
+SVG viewer shows them as the game does on Tokyo Night. `build.rs` turns them
+into `Vector.js`, which `VectorArt.qml` draws with Qt Quick Shapes in the
+theme's colours. Plain shapes only (`path`, `circle`, `ellipse`, `rect`,
+`polygon`, with presentation attributes): no groups, transforms, gradients
+nor styles. A 64 × 64 view box for a joker or a boss, 64 × 40 for the others.
+
+Style: a thick ink (`d`) outline (2.5 units) on bodies, flat colours, one
+shade (the capitals) and a light (`l`) highlight; lines that stand alone on
+the card (webs, legs, motion lines) in the foreground (`k`), seen on every
+theme. Some drawings may go abstract (flat geometric shapes, as Omarchy's
+logo) or fake pixel (big square pixels on a 16 × 16 grid).
+`python3 art.py vpreview <id>...` renders them on four themes, beside the
+pixel drawing.

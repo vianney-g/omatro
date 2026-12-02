@@ -19,6 +19,9 @@ QtObject {
   // duration at that speed. Ambient motion (breathing, shines, bosses) keeps
   // its own pace.
   property real speed: 1
+  // Vector drawings (art/vector) rather than pixel art where there are
+  // some: an experiment, switched with V.
+  property bool vectorArt: true
   function ms(duration) { return Math.round(duration / speed) }
   function fontPx(mult) { return Math.max(1, Math.round(OmarchyTheme.fontBaseSize * fit * mult)) }
 

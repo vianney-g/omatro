@@ -128,6 +128,176 @@ fn drawings(dir: &str, out: &Path) -> (Vec<QResourceFile>, Vec<String>) {
     (files, ids)
 }
 
+/// The attributes of an SVG element, `name="value"` pairs.
+fn svg_attributes(tag: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut rest = tag;
+    while let Some(eq) = rest.find("=\"") {
+        let name = rest[..eq]
+            .trim()
+            .rsplit(char::is_whitespace)
+            .next()
+            .unwrap_or("");
+        let after = &rest[eq + 2..];
+        let end = after.find('"').expect("unterminated attribute");
+        out.push((name.to_string(), after[..end].to_string()));
+        rest = &after[end + 1..];
+    }
+    out
+}
+
+/// A shape of the vector drawings as SVG path data: `path`, `circle`,
+/// `ellipse`, `rect` (with `rx`) and `polygon`.
+fn svg_shape(name: &str, get: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let num = |k: &str| get(k).map_or(0.0, |v| v.parse::<f64>().unwrap());
+    match name {
+        "path" => get("d"),
+        "circle" | "ellipse" => {
+            let (cx, cy) = (num("cx"), num("cy"));
+            let (rx, ry) = if name == "circle" {
+                (num("r"), num("r"))
+            } else {
+                (num("rx"), num("ry"))
+            };
+            Some(format!(
+                "M{} {cy} A{rx} {ry} 0 1 0 {} {cy} A{rx} {ry} 0 1 0 {} {cy} Z",
+                cx - rx,
+                cx + rx,
+                cx - rx
+            ))
+        }
+        "rect" => {
+            let (x, y, w, h) = (num("x"), num("y"), num("width"), num("height"));
+            let r = num("rx").min(w / 2.0).min(h / 2.0);
+            Some(if r > 0.0 {
+                format!(
+                    "M{} {y} H{} A{r} {r} 0 0 1 {} {} V{} A{r} {r} 0 0 1 {} {} H{} A{r} {r} 0 0 1 {x} {} V{} A{r} {r} 0 0 1 {} {y} Z",
+                    x + r,
+                    x + w - r,
+                    x + w,
+                    y + r,
+                    y + h - r,
+                    x + w - r,
+                    y + h,
+                    x + r,
+                    y + h - r,
+                    y + r,
+                    x + r
+                )
+            } else {
+                format!("M{x} {y} H{} V{} H{x} Z", x + w, y + h)
+            })
+        }
+        "polygon" => Some(format!("M{} Z", get("points")?)),
+        _ => None,
+    }
+}
+
+/// The vector drawings of `art/vector/<family>/<id>.svg`, drawn with the
+/// reference colours of `art/palette.hex` (Tokyo Night's), so that any SVG
+/// viewer shows them as the game does on that theme. Each shape becomes
+/// `[path, fill, stroke, width, cap, join, dash, evenodd]`, its colours as
+/// palette letters (`ART_PALETTE`, "" for none), which `VectorArt.qml` draws
+/// with Qt Quick Shapes in the theme's colours. Only plain shapes with
+/// presentation attributes: no groups, transforms, gradients nor styles.
+/// Gives `qml/Vector.js`.
+fn vector_art(out: &Path) -> QResourceFile {
+    println!("cargo:rerun-if-changed=art/vector");
+    println!("cargo:rerun-if-changed=art/palette.hex");
+    let hexes: Vec<String> = std::fs::read_to_string("art/palette.hex")
+        .unwrap()
+        .split_whitespace()
+        .map(str::to_lowercase)
+        .collect();
+    let letter = |v: Option<String>, file: &str| -> String {
+        match v.as_deref() {
+            None | Some("none") => String::new(),
+            Some(v) => {
+                let hex = v.trim_start_matches('#').to_lowercase();
+                let i = hexes.iter().position(|h| *h == hex).unwrap_or_else(|| {
+                    panic!("{file}: {v} is not a palette colour (art/palette.hex)")
+                });
+                ART_PALETTE[i + 1..i + 2].to_string()
+            }
+        }
+    };
+    let mut entries = Vec::new();
+    let mut families: Vec<_> = std::fs::read_dir("art/vector")
+        .map(|d| {
+            d.filter_map(|e| e.ok()?.file_name().into_string().ok())
+                .collect()
+        })
+        .unwrap_or_default();
+    families.sort();
+    for family in families {
+        let mut names: Vec<String> = std::fs::read_dir(format!("art/vector/{family}"))
+            .unwrap()
+            .filter_map(|e| e.ok()?.file_name().into_string().ok())
+            .filter(|n| n.ends_with(".svg"))
+            .collect();
+        names.sort();
+        for name in names {
+            let file = format!("art/vector/{family}/{name}");
+            let text = std::fs::read_to_string(&file).unwrap();
+            let mut size = (64.0, 64.0);
+            let mut shapes = Vec::new();
+            for tag in text.split('<').skip(1) {
+                let tag = tag.split('>').next().unwrap();
+                let tag_name = tag.split_whitespace().next().unwrap_or("");
+                let attrs = svg_attributes(tag);
+                let get = |k: &str| attrs.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
+                if tag_name == "svg" {
+                    let vb: Vec<f64> = get("viewBox")
+                        .unwrap_or_else(|| panic!("{file}: a viewBox is needed"))
+                        .split_whitespace()
+                        .map(|v| v.parse().unwrap())
+                        .collect();
+                    size = (vb[2], vb[3]);
+                    continue;
+                }
+                assert!(
+                    !matches!(
+                        tag_name,
+                        "g" | "use" | "linearGradient" | "radialGradient" | "style"
+                    ) && get("transform").is_none(),
+                    "{file}: plain shapes only (no groups, transforms, gradients nor styles)"
+                );
+                let Some(d) = svg_shape(tag_name, &get) else {
+                    continue;
+                };
+                let fill = letter(get("fill").or(Some("#101017".into())), &file);
+                let stroke = letter(get("stroke"), &file);
+                let width: f64 = get("stroke-width").map_or(1.0, |v| v.parse().unwrap());
+                let dash = get("stroke-dasharray").unwrap_or_default();
+                shapes.push(format!(
+                    "[{d:?}, {fill:?}, {stroke:?}, {width}, {:?}, {:?}, {dash:?}, {}]",
+                    get("stroke-linecap").unwrap_or("butt".into()),
+                    get("stroke-linejoin").unwrap_or("miter".into()),
+                    get("fill-rule").as_deref() == Some("evenodd")
+                ));
+            }
+            let id = name.trim_end_matches(".svg");
+            entries.push(format!(
+                "{:?}: {{ w: {}, h: {}, shapes: [\n  {}] }}",
+                format!("{family}/{id}"),
+                size.0,
+                size.1,
+                shapes.join(",\n  ")
+            ));
+        }
+    }
+    let file = out.join("Vector.js");
+    std::fs::write(
+        &file,
+        format!(
+            ".pragma library\nvar art = {{\n{}\n}}\n",
+            entries.join(",\n")
+        ),
+    )
+    .unwrap();
+    QResourceFile::new(file).alias("qml/Vector.js")
+}
+
 /// The joker drawings (`art/jokers`), the bosses' (`art/bosses`), the
 /// oligarchy cards' (`art/oligarchy`), the commands' (`art/commands`), the
 /// packs' (`art/packs`) and the pull requests' (`art/vouchers`, one per pair),
@@ -179,6 +349,7 @@ fn art() -> Vec<QResourceFile> {
     )
     .unwrap();
     files.push(QResourceFile::new(drawn).alias("qml/Drawn.js"));
+    files.push(vector_art(&out));
     files
 }
 
@@ -215,6 +386,7 @@ fn main() {
         QmlFile::from("qml/SealMark.qml"),
         QmlFile::from("qml/JokerView.qml"),
         QmlFile::from("qml/JokerArt.qml"),
+        QmlFile::from("qml/VectorArt.qml"),
         QmlFile::from("qml/Button.qml"),
         QmlFile::from("qml/SeedLabel.qml"),
         QmlFile::from("qml/OmarchyLogo.qml"),

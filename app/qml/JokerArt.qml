@@ -13,8 +13,11 @@ Item {
 
   property string jokerId: ""
   property string family: "jokers"
-  readonly property bool drawn: ((family === "jokers" ? Drawn.ids : Drawn[family]) || {})[jokerId] === true
-  readonly property bool ready: drawn && image.status === Image.Ready
+  readonly property bool pixelDrawn: ((family === "jokers" ? Drawn.ids : Drawn[family]) || {})[jokerId] === true
+  // Its vector drawing (VectorArt), while the vector style is on (V).
+  readonly property bool vector: Style.vectorArt && vectorArt.drawn
+  readonly property bool drawn: pixelDrawn || vectorArt.drawn
+  readonly property bool ready: vector || (pixelDrawn && image.status === Image.Ready)
 
   implicitWidth: Style.space(112)
   implicitHeight: implicitWidth
@@ -23,11 +26,11 @@ Item {
     id: image
     visible: false
     smooth: false
-    source: root.drawn ? "../art/" + root.family + "/" + root.jokerId + ".pgm" : ""
+    source: root.pixelDrawn ? "../art/" + root.family + "/" + root.jokerId + ".pgm" : ""
   }
   ShaderEffect {
     anchors.fill: parent
-    visible: root.ready
+    visible: root.ready && !root.vector
     property var source: image
     property color foreground: Colors.foreground
     property color accent: Colors.accent
@@ -40,5 +43,12 @@ Item {
     property color magenta: Colors.magenta
     property color orange: Colors.orange
     fragmentShader: "../shaders/palette.frag.qsb"
+  }
+  VectorArt {
+    id: vectorArt
+    anchors.fill: parent
+    visible: root.vector
+    family: root.family
+    artId: root.jokerId
   }
 }
