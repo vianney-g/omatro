@@ -181,9 +181,17 @@ Rectangle {
             }
           }
         }
-        Label { text: I18n.tr("Wallpaper (W)"); color: Colors.muted }
+        // A forced theme shows no wallpaper (it goes with the system's
+        // colours): the row is greyed out, the setting kept for later.
+        Label {
+          text: I18n.tr("Wallpaper (W)")
+          color: Colors.muted
+          opacity: root.theme === "" ? 1 : 0.5
+        }
         Button {
           compact: true
+          enabled: root.theme === ""
+          opacity: enabled ? 1 : 0.5
           bordered: root.wallpaper
           text: I18n.tr(root.wallpaper ? "Shown" : "Hidden")
           onClicked: root.toggleWallpaper()
