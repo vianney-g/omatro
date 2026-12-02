@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M22 30 Q18 18 26 14 Q32 12 30 6" fill="none" stroke="#101017" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 30 Q18 18 26 14 Q32 12 30 6" fill="none" stroke="#a9b1d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 30 Q46 20 52 22 Q58 24 58 16" fill="none" stroke="#101017" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 30 Q46 20 52 22 Q58 24 58 16" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 30 Q34 22 38 24" fill="none" stroke="#101017" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 30 Q34 22 38 24" fill="none" stroke="#f7768e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.39 22.46 L27.54 18.66 L32.61 29.54 L24.46 33.34 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 23.46 20.56 L 25.58 25.09" fill="none" stroke="#101017" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37.12 18.46 L44.64 21.2 L40.88 31.54 L33.36 28.8 Z" fill="#a9b1d6" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 40.88 19.83 L 39.34 24.06" fill="none" stroke="#101017" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 30 L4 20 L14 18 L18 30 Z" fill="#e0af68" stroke="#101017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 30 L60 22 L52 18 L46 30 Z" fill="#e0af68" stroke="#101017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="10" y="30" width="44" height="28" rx="1" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 30 H54" fill="none" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="27" y="30" width="10" height="28" fill="#e0af68"/>
+  <path d="M10 30 H54" fill="none" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="10" y="30" width="44" height="28" rx="1" fill="none" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 34 Q56 38 54 42" fill="none" stroke="#a9b1d6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50.21 39.04 L58.9 41.37 L55.79 52.96 L47.1 50.63 Z" fill="#cbd0e6" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="53.91" cy="42.62" r="1" fill="#101017"/>
+</svg>
