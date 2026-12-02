@@ -1,18 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <ellipse cx="32" cy="51" rx="11" ry="10" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <ellipse cx="32" cy="53" rx="6.5" ry="6" fill="#eb927b"/>
-  <path d="M25 46 L13 36" fill="none" stroke="#101017" stroke-width="6.800000000000001" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M25 46 L13 36" fill="none" stroke="#927244" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M39 46 L51 36" fill="none" stroke="#101017" stroke-width="6.800000000000001" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M39 46 L51 36" fill="none" stroke="#927244" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M4.26 27.11 L14.89 24.26 L17.74 34.89 L7.11 37.74 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="11.0" cy="31.0" r="1.2" fill="#101017"/>
-  <circle cx="7.57" cy="29.02" r="1.2" fill="#101017"/>
-  <circle cx="14.43" cy="32.98" r="1.2" fill="#101017"/>
-  <path d="M49.47 24.07 L59.93 27.47 L56.53 37.93 L46.07 34.53 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="53.0" cy="31.0" r="1.2" fill="#101017"/>
-  <circle cx="51.2" cy="27.47" r="1.2" fill="#101017"/>
-  <circle cx="54.8" cy="34.53" r="1.2" fill="#101017"/>
   <circle cx="17" cy="24" r="5.5" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="47" cy="24" r="5.5" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="17" cy="24" r="3" fill="#eb927b"/>
@@ -26,4 +14,16 @@
   <path d="M24.5 30 Q32 39 39.5 30 Z" fill="#101017" stroke="#101017" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M26 30.6 H38 L37 32.5 H27 Z" fill="#cbd0e6"/>
   <path d="M30 11 Q31 7 34 8 M33 11 Q35 8 37 10" fill="none" stroke="#927244" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 47 L12 44" fill="none" stroke="#101017" stroke-width="6.800000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 47 L12 44" fill="none" stroke="#927244" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 47 L52 44" fill="none" stroke="#101017" stroke-width="6.800000000000001" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 47 L52 44" fill="none" stroke="#927244" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2.26 38.11 L12.89 35.26 L15.74 45.89 L5.11 48.74 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9.0" cy="42.0" r="1.2" fill="#101017"/>
+  <circle cx="5.57" cy="40.02" r="1.2" fill="#101017"/>
+  <circle cx="12.43" cy="43.98" r="1.2" fill="#101017"/>
+  <path d="M51.47 35.07 L61.93 38.47 L58.53 48.93 L48.07 45.53 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="55.0" cy="42.0" r="1.2" fill="#101017"/>
+  <circle cx="53.2" cy="38.47" r="1.2" fill="#101017"/>
+  <circle cx="56.8" cy="45.53" r="1.2" fill="#101017"/>
 </svg>
