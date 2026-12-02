@@ -1,24 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M12 54 Q4 50 6 40 Q7 36 10 36" fill="none" stroke="#101017" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 54 Q4 50 6 40 Q7 36 10 36" fill="none" stroke="#eb927b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="18" cy="47" rx="9" ry="11" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="17" cy="60" rx="4.5" ry="2.4" fill="#eb927b" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="26" cy="60" rx="4.5" ry="2.4" fill="#eb927b" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M11 20 L10 11 L16 16 Z M25 20 L26 11 L20 16 Z" fill="#eb927b" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18" cy="23" r="8.5" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M14 16.5 Q18 15 22 16.5" fill="none" stroke="#995f50" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M10 17 Q10 10 18 10 Q26 10 26 17 Z" fill="#7aa2f7" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M24 16.5 L31 17.5 Q31 19.5 26 19.5 H10 Z" fill="#7aa2f7" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M13.5 23 Q15 21.5 16.5 23 M19.5 23 Q21 21.5 22.5 23" fill="none" stroke="#101017" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M16 27 Q18 29 20 27" fill="none" stroke="#101017" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="18" cy="25.5" r="0.9" fill="#f7768e"/>
-  <path d="M10 26 L5 25 M10 28 L5.5 29.5" fill="none" stroke="#101017" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="26" y="44" width="30" height="15" rx="1" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 44 V59" fill="none" stroke="#e0af68" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="round"/>
-  <rect x="28" y="31" width="26" height="13" rx="1" fill="#e0af68" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 31 V44" fill="none" stroke="#cbd0e6" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="round"/>
-  <rect x="31" y="19" width="20" height="12" rx="1" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 19 V31" fill="none" stroke="#e0af68" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="round"/>
-  <circle cx="28" cy="38" r="3" fill="#eb927b" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="30" cy="51" r="3" fill="#eb927b" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="12" y="46" width="40" height="15" rx="1" fill="#927244" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 46 V61" fill="none" stroke="#e0af68" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="round"/>
+  <rect x="16" y="35" width="32" height="11" rx="1" fill="#e0af68" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 35 V46" fill="none" stroke="#cbd0e6" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="round"/>
+  <rect x="38" y="50" width="9" height="6" rx="0.6" fill="#cbd0e6" stroke="#101017" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 52.3 H45 M40 54 H43" fill="none" stroke="#414868" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41 32 Q50 31 50 39 Q50 46 55 47" fill="none" stroke="#101017" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M41 32 Q50 31 50 39 Q50 46 55 47" fill="none" stroke="#eb927b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22.5 36 Q20 26 26 23 H38 Q44 26 41.5 36 Z" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 35.5 Q27 28 32 27 Q37 28 36 35.5 Z" fill="#e0af68"/>
+  <ellipse cx="27.5" cy="35" rx="3" ry="2" fill="#eb927b" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="36.5" cy="35" rx="3" ry="2" fill="#eb927b" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23.5 13 L22 2.5 L29 8 Z M40.5 13 L42 2.5 L35 8 Z" fill="#eb927b" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24.5 10 L23.8 5.5 L27 8 Z M39.5 10 L40.2 5.5 L37 8 Z" fill="#f7768e"/>
+  <circle cx="32" cy="16" r="9.5" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 10 Q24 3 32 3 Q40 3 41 10 Z" fill="#7aa2f7" stroke="#101017" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 10 Q32 13.5 41 10 Q32 8.5 23 10 Z" fill="#4f69a1" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="6.3" r="1.3" fill="#e0af68"/>
+  <path d="M30 12.5 L30.5 14.5 M34 12.5 L33.5 14.5" fill="none" stroke="#995f50" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 17 Q27.5 15 29.5 17 M34.5 17 Q36.5 15 38.5 17" fill="none" stroke="#101017" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="32" cy="21" rx="4.2" ry="2.8" fill="#e0af68"/>
+  <path d="M31 19.3 H33 L32 20.5 Z" fill="#f7768e" stroke="#101017" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 21.5 Q31 22.6 32 21.5 Q33 22.6 34 21.5" fill="none" stroke="#101017" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 20.5 L21 19.5 M27 22 L21.5 23 M37 20.5 L43 19.5 M37 22 L42.5 23" fill="none" stroke="#101017" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
