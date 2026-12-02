@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M38 46 L37 20 H53 L54 44 Q53 51 45 51 Z" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="35" y="6" width="20" height="16" rx="6" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 11 H44 M36 15.5 H44" fill="none" stroke="#995f50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 20 Q44 16 50 20" fill="none" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2 35 Q10 33 15 32 Q20 20 32 25 Q38 28 43 32 Q51 37 49 45 Q47 52 38 52 H2 Z" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 31 Q23 24 31 27" fill="none" stroke="#cbd0e6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 40 Q27 46 40 44" fill="none" stroke="#995f50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="-1" y="32" width="11" height="22" rx="2" fill="#7aa2f7" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 8 Q24.72 11.28 28 12 Q24.72 12.72 24 16 Q23.28 12.72 20 12 Q23.28 11.28 24 8 Z" fill="#e0af68"/>
+  <path d="M60 27 Q60.54 29.46 63 30 Q60.54 30.54 60 33 Q59.46 30.54 57 30 Q59.46 29.46 60 27 Z" fill="#e0af68"/>
+  <path d="M12 19.6 Q12.432 21.568 14.4 22 Q12.432 22.432 12 24.4 Q11.568 22.432 9.6 22 Q11.568 21.568 12 19.6 Z" fill="#e0af68"/>
+</svg>
