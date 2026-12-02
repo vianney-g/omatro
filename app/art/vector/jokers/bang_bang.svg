@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M19.00 3.00 L21.68 11.53 L29.61 7.39 L25.47 15.32 L34.00 18.00 L25.47 20.68 L29.61 28.61 L21.68 24.47 L19.00 33.00 L16.32 24.47 L8.39 28.61 L12.53 20.68 L4.00 18.00 L12.53 15.32 L8.39 7.39 L16.32 11.53 Z" fill="#e0af68" stroke="#101017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22.50 11.94 L22.03 16.25 L26.00 18.00 L22.03 19.75 L22.50 24.06 L19.00 21.50 L15.50 24.06 L15.97 19.75 L12.00 18.00 L15.97 16.25 L15.50 11.94 L19.00 14.50 Z" fill="#cbd0e6"/>
+  <path d="M50.86 8.19 L49.99 17.09 L58.91 16.38 L52.00 22.06 L58.81 27.86 L49.91 26.99 L50.62 35.91 L44.94 29.00 L39.14 35.81 L40.01 26.91 L31.09 27.62 L38.00 21.94 L31.19 16.14 L40.09 17.01 L39.38 8.09 L45.06 15.00 Z" fill="#f7768e" stroke="#101017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50.36 17.50 L48.45 21.39 L51.58 24.39 L47.25 24.68 L46.22 28.89 L43.80 25.29 L39.64 26.50 L41.55 22.61 L38.42 19.61 L42.75 19.32 L43.78 15.11 L46.20 18.71 Z" fill="#e0af68"/>
+  <rect x="10" y="40" width="10" height="20" rx="1.5" fill="#f7768e" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 45 H20 M10 55 H20" fill="none" stroke="#e0af68" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M12.5 42 V58" fill="none" stroke="#cbd0e6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 40 Q15 35 18 33" fill="none" stroke="#a9b1d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="38" y="42" width="10" height="18" rx="1.5" fill="#f7768e" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 47 H48 M38 55 H48" fill="none" stroke="#e0af68" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M40.5 44 V58" fill="none" stroke="#cbd0e6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 42 Q43 37 46 35" fill="none" stroke="#a9b1d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="4" cy="34" r="1.4" fill="#e0af68"/>
+  <circle cx="60" cy="40" r="1.4" fill="#f7768e"/>
+  <circle cx="31" cy="6" r="1.4" fill="#eb927b"/>
+  <circle cx="31" cy="36" r="1.2" fill="#e0af68"/>
+</svg>
