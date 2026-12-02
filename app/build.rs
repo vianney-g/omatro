@@ -53,11 +53,21 @@ fn shaders() -> Vec<QResourceFile> {
         .map(|name| {
             let compiled = out.join(format!("{name}.qsb"));
             let status = Command::new(&qsb)
-                .args(["--glsl", "100es,120,150", "--hlsl", "50", "--msl", "12", "-o"])
+                .args([
+                    "--glsl",
+                    "100es,120,150",
+                    "--hlsl",
+                    "50",
+                    "--msl",
+                    "12",
+                    "-o",
+                ])
                 .arg(&compiled)
                 .arg(format!("shaders/{name}"))
                 .status()
-                .unwrap_or_else(|e| panic!("{}: {e} (qsb comes with qt6-shadertools)", qsb.display()));
+                .unwrap_or_else(|e| {
+                    panic!("{}: {e} (qsb comes with qt6-shadertools)", qsb.display())
+                });
             assert!(status.success(), "qsb could not compile shaders/{name}");
             QResourceFile::new(compiled).alias(format!("shaders/{name}.qsb"))
         })
@@ -147,7 +157,9 @@ fn art() -> Vec<QResourceFile> {
         .collect();
     themes.sort();
     for theme in &themes {
-        let path = PathBuf::from(format!("art/themes/{theme}.png")).canonicalize().unwrap();
+        let path = PathBuf::from(format!("art/themes/{theme}.png"))
+            .canonicalize()
+            .unwrap();
         files.push(QResourceFile::new(path).alias(format!("art/themes/{theme}.png")));
     }
     let themes: Vec<String> = themes.iter().map(|t| format!("{t:?}: true")).collect();
