@@ -143,6 +143,23 @@ than push the play area out.
   the name in the collection. `app/art/README.md` has the style and the workflow
   (`art.py import` / `preview`), `app/art/briefs.md` what each drawing shows
   (proposed to the maintainer first, as names are).
+- Vector drawings, replacing the pixel art (in progress: every joker first,
+  then the other families and the bosses; theme pictures stay as they are,
+  in their own colours): `app/art/vector/<family>/<id>.svg`, plain shapes
+  drawn with the reference colours of `app/art/palette.hex` only, each
+  standing for its palette letter (the same roles as the pixel art's: ink
+  `d` for outlines, light `l` for highlights, foreground `k` for lines that
+  stand alone on the card). `build.rs` (`vector_art`) turns them into
+  `Vector.js`, refusing groups, transforms, gradients and styles, and
+  `VectorArt.qml` draws them with Qt Quick Shapes in the theme's colours.
+  `JokerArt` prefers a vector drawing when there is one, so every place that
+  shows a drawing gets it. The style (thick ink outline, flat colours, one
+  shade, a light highlight; some abstract like Omarchy's logo, or fake pixel
+  on a 16 × 16 grid) is in `app/art/README.md`; draw from the briefs, and
+  check with `art.py vpreview <id>...` (four themes, beside the pixel
+  drawing), light and dark themes alike. Until every drawing is vector, V
+  (`Style.vectorArt`) switches between both styles; it goes, with the
+  `.txt` pixel files, once all are done.
 - The guided first game: `Guide.qml` shows one bubble at a time (a clickable
   `Bubble`), pointing at what it explains. Main decides the step due (`guideDue`: the
   phase, the selection, the steps read in `settings.guideSeen`) and what it points at
