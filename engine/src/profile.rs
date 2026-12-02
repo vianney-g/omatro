@@ -10,15 +10,17 @@ use crate::game::{Event, Game};
 use crate::hand::HandKind;
 use crate::joker::Joker;
 use crate::run_deck::Deck;
+use crate::saves::{self, Outdated};
 use crate::stake::Stake;
-use serde::{Deserialize, Serialize};
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Bumped when profiles of older versions can no longer be read.
-pub const PROFILE_VERSION: u32 = 1;
+pub use crate::saves::PROFILE_VERSION;
 
 /// Games the history keeps, the latest ones (the stats count them all).
 pub const HISTORY_LEN: usize = 50;
@@ -144,11 +146,34 @@ pub struct Profile {
     #[serde(default)]
     pub stats: Stats,
     /// The highest difficulty level won with each deck (`plain` for none).
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_map")]
     stakes: BTreeMap<String, Stake>,
     /// The latest games, the last one first.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "lenient_list")]
     history: VecDeque<GameRecord>,
+}
+
+/// A map whose entries that no longer read (a level removed) are left out,
+/// rather than the whole profile.
+fn lenient_map<'de, D: Deserializer<'de>, T: DeserializeOwned>(
+    d: D,
+) -> Result<BTreeMap<String, T>, D::Error> {
+    let raw = BTreeMap::<String, Value>::deserialize(d)?;
+    Ok(raw
+        .into_iter()
+        .filter_map(|(k, v)| Some((k, serde_json::from_value(v).ok()?)))
+        .collect())
+}
+
+/// The same for a list.
+fn lenient_list<'de, D: Deserializer<'de>, T: DeserializeOwned>(
+    d: D,
+) -> Result<VecDeque<T>, D::Error> {
+    let raw = Vec::<Value>::deserialize(d)?;
+    Ok(raw
+        .into_iter()
+        .filter_map(|v| serde_json::from_value(v).ok())
+        .collect())
 }
 
 /// Something new for the player: an item found, an achievement done, or what
@@ -181,40 +206,44 @@ fn achievement_id(a: Achievement) -> String {
 }
 
 impl Profile {
-    /// Reads the profile; a new one if there is none. One it can't read is
-    /// kept aside (`profile.json.bak`) rather than lost.
-    pub fn load(path: &Path) -> Profile {
-        let text = match std::fs::read_to_string(path) {
-            Ok(text) => text,
-            Err(_) => return Profile::default(),
+    /// Reads the profile, brought up to date (`saves.rs`); a new one if there
+    /// is none. The flag says whether it may be written back: not when it
+    /// comes from a newer version of omatro, which keeps it as it is. One it
+    /// can't read is kept aside rather than lost.
+    pub fn load(path: &Path) -> (Profile, bool) {
+        let Ok(text) = std::fs::read_to_string(path) else {
+            return (Profile::default(), true);
         };
-        match serde_json::from_str::<Profile>(&text) {
-            Ok(profile) if profile.version <= PROFILE_VERSION => profile,
-            _ => {
+        let mut value = serde_json::from_str::<Value>(&text).unwrap_or(Value::Null);
+        match saves::upgrade_profile(&mut value) {
+            Ok(()) => {
+                if let Ok(profile) = serde_json::from_value(value) {
+                    return (profile, true);
+                }
+            }
+            Err(Outdated::Newer) => {
                 eprintln!(
-                    "omatro: the profile {} can't be read, starting a new one",
+                    "omatro: the profile {} comes from a newer version: \
+                     it is read, but not written",
                     path.display()
                 );
-                let _ = std::fs::rename(path, path.with_extension("json.bak"));
-                Profile::default()
+                // What this version knows of it, as far as it reads.
+                return (serde_json::from_value(value).unwrap_or_default(), false);
             }
+            Err(Outdated::Unreadable) => {}
         }
+        saves::set_aside(path);
+        (Profile::default(), true)
     }
 
-    /// Writes the profile (to a temporary file first, as the save does).
+    /// Writes the profile (through a temporary file, as the save does).
     pub fn save(&self, path: &Path) {
         let profile = Profile {
             version: PROFILE_VERSION,
             ..self.clone()
         };
         let text = serde_json::to_string(&profile).expect("profiles serialize");
-        let tmp = path.with_extension("json.tmp");
-        let written = path
-            .parent()
-            .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|_| std::fs::write(&tmp, text))
-            .and_then(|_| std::fs::rename(&tmp, path));
-        if let Err(e) = written {
+        if let Err(e) = saves::write_atomic(path, &text) {
             eprintln!(
                 "omatro: could not save the profile to {}: {e}",
                 path.display()
@@ -682,14 +711,40 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("omatro-profile-{}", std::process::id()));
         let path = dir.join("profile.json");
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(Profile::load(&path), Profile::default());
+        assert_eq!(Profile::load(&path), (Profile::default(), true));
         let mut profile = Profile::default();
-        profile.find(Item::Boss(crate::boss::Boss::Clippy));
+        let clippy = Item::Boss(crate::boss::Boss::Clippy);
+        profile.find(clippy);
         profile.save(&path);
-        assert!(Profile::load(&path).has_found(Item::Boss(crate::boss::Boss::Clippy)));
-        std::fs::write(&path, "not a profile").unwrap();
-        assert_eq!(Profile::load(&path), Profile::default());
-        assert!(path.with_extension("json.bak").exists());
+        assert!(Profile::load(&path).0.has_found(clippy));
+
+        // A profile of a newer version is read as far as it goes, and kept
+        // from being written over.
+        let mut newer: Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        newer["version"] = (PROFILE_VERSION + 1).into();
+        newer["something_new"] = "kept".into();
+        std::fs::write(&path, newer.to_string()).unwrap();
+        let (read, writable) = Profile::load(&path);
+        assert!(read.has_found(clippy) && !writable);
+
+        // Entries that no longer read are left out, not the whole profile.
+        let mut old = newer.clone();
+        old["version"] = PROFILE_VERSION.into();
+        old["stakes"] = serde_json::json!({ "plain": "gone", "raid1": "quattro" });
+        std::fs::write(&path, old.to_string()).unwrap();
+        let (read, writable) = Profile::load(&path);
+        assert!(read.has_found(clippy) && writable);
+        assert_eq!(read.stakes.len(), 1);
+
+        // One it can't read is kept aside, never in place of an earlier one.
+        for _ in 0..2 {
+            std::fs::write(&path, "not a profile").unwrap();
+            assert_eq!(Profile::load(&path), (Profile::default(), true));
+            assert!(!path.exists());
+        }
+        let aside = std::fs::read_dir(&dir).unwrap().count();
+        assert_eq!(aside, 2);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

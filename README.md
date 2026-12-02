@@ -75,7 +75,9 @@ settings, O) to switch. Card names and quips stay in English.
 
 The game in progress is saved after every move, in `~/.local/state/omatro/save.json`
 (`$XDG_STATE_HOME` if set): quit whenever you like, the next start offers to resume it.
-A lost game is removed.
+A lost game is removed. Updates keep both the game in progress and the profile
+(collection, achievements, stats); a file the game can't read is set aside next to it
+(`save.json.<seconds>.bak`), never deleted.
 
 Each deck is played at a difficulty level (↑/↓ or Shift+←/→ on the new game screen): eight
 levels, from Daily Commute to Hypercar, each adding its rule to those below it (see

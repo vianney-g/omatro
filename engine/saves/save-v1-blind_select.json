@@ -1,0 +1,1174 @@
+{
+  "game": {
+    "ante": 6,
+    "arranged": false,
+    "best_hand": 0.0,
+    "beta_broken": false,
+    "blind": "big",
+    "blind_hands": [],
+    "blind_tags": [
+      "stars100",
+      "series_a"
+    ],
+    "boss": "dark_pattern",
+    "boss_disabled": false,
+    "boss_rerolled": false,
+    "boss_rng": {
+      "luck": 1,
+      "state": 10447317215883250802
+    },
+    "bosses_seen": [
+      "stale_cache",
+      "dark_pattern"
+    ],
+    "card_rng": {
+      "luck": 1,
+      "state": 13961866801901310693
+    },
+    "cheated": true,
+    "command_rng": {
+      "luck": 1,
+      "state": 16096515194232041423
+    },
+    "consumables": [
+      {
+        "consumable": {
+          "id": "tokyo_night",
+          "kind": "theme"
+        },
+        "sell_bonus": 0,
+        "transparent": false
+      },
+      {
+        "consumable": {
+          "id": "accept_eula",
+          "kind": "command"
+        },
+        "sell_bonus": 0,
+        "transparent": false
+      }
+    ],
+    "deck": [
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 0,
+        "rank": 2,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 1,
+        "rank": 3,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 2,
+        "rank": 4,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 3,
+        "rank": 5,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 4,
+        "rank": 6,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 5,
+        "rank": 7,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 6,
+        "rank": 8,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 7,
+        "rank": 9,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 8,
+        "rank": 10,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 9,
+        "rank": 11,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 10,
+        "rank": 12,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 11,
+        "rank": 13,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 12,
+        "rank": 14,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 13,
+        "rank": 2,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 14,
+        "rank": 3,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 15,
+        "rank": 4,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 16,
+        "rank": 5,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 17,
+        "rank": 6,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 18,
+        "rank": 7,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 19,
+        "rank": 8,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 20,
+        "rank": 9,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 21,
+        "rank": 10,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 22,
+        "rank": 11,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 23,
+        "rank": 12,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 24,
+        "rank": 13,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 25,
+        "rank": 14,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 26,
+        "rank": 2,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 27,
+        "rank": 3,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 28,
+        "rank": 4,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 29,
+        "rank": 5,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 30,
+        "rank": 6,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 31,
+        "rank": 7,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 32,
+        "rank": 8,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 33,
+        "rank": 9,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 34,
+        "rank": 10,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 35,
+        "rank": 11,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 36,
+        "rank": 12,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 37,
+        "rank": 13,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 38,
+        "rank": 14,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 39,
+        "rank": 2,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 40,
+        "rank": 3,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 41,
+        "rank": 4,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 42,
+        "rank": 5,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 43,
+        "rank": 6,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 44,
+        "rank": 7,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 45,
+        "rank": 8,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 46,
+        "rank": 9,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 47,
+        "rank": 10,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 48,
+        "rank": 11,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 49,
+        "rank": 12,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 50,
+        "rank": 13,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 51,
+        "rank": 14,
+        "seal": null,
+        "suit": "spades"
+      }
+    ],
+    "deck_rng": {
+      "luck": 1,
+      "state": 10201835263012045862
+    },
+    "disabled_joker": null,
+    "discards_left": 3,
+    "discards_used": 0,
+    "draw_pile": [
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 0,
+        "rank": 2,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 1,
+        "rank": 3,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 2,
+        "rank": 4,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 3,
+        "rank": 5,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 4,
+        "rank": 6,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 5,
+        "rank": 7,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 6,
+        "rank": 8,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 7,
+        "rank": 9,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 8,
+        "rank": 10,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 9,
+        "rank": 11,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 10,
+        "rank": 12,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 11,
+        "rank": 13,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 12,
+        "rank": 14,
+        "seal": null,
+        "suit": "hearts"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 13,
+        "rank": 2,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 14,
+        "rank": 3,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 15,
+        "rank": 4,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 16,
+        "rank": 5,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 17,
+        "rank": 6,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 18,
+        "rank": 7,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 19,
+        "rank": 8,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 20,
+        "rank": 9,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 21,
+        "rank": 10,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 22,
+        "rank": 11,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 23,
+        "rank": 12,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 24,
+        "rank": 13,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 25,
+        "rank": 14,
+        "seal": null,
+        "suit": "diamonds"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 26,
+        "rank": 2,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 27,
+        "rank": 3,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 28,
+        "rank": 4,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 29,
+        "rank": 5,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 30,
+        "rank": 6,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 31,
+        "rank": 7,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 32,
+        "rank": 8,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 33,
+        "rank": 9,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 34,
+        "rank": 10,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 35,
+        "rank": 11,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 36,
+        "rank": 12,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 37,
+        "rank": 13,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 38,
+        "rank": 14,
+        "seal": null,
+        "suit": "clubs"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 39,
+        "rank": 2,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 40,
+        "rank": 3,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 41,
+        "rank": 4,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 42,
+        "rank": 5,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 43,
+        "rank": 6,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 44,
+        "rank": 7,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 45,
+        "rank": 8,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 46,
+        "rank": 9,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 47,
+        "rank": 10,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 48,
+        "rank": 11,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 49,
+        "rank": 12,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 50,
+        "rank": 13,
+        "seal": null,
+        "suit": "spades"
+      },
+      {
+        "bonus_chips": 0,
+        "edition": null,
+        "enhancement": null,
+        "id": 51,
+        "rank": 14,
+        "seal": null,
+        "suit": "spades"
+      }
+    ],
+    "face_down": [],
+    "first_shop_done": false,
+    "forced": null,
+    "free_offers": [],
+    "free_packs": false,
+    "free_rerolls_used": 0,
+    "hand": [],
+    "hand_size_penalty": 0,
+    "hands_left": 5,
+    "hands_played": 0,
+    "jokers": [
+      {
+        "counter": 0.0,
+        "edition": "blur",
+        "joker": "fork",
+        "progress": 0,
+        "sell_bonus": 0,
+        "stickers": {
+          "leased": true,
+          "welded": true,
+          "worn": 5
+        }
+      },
+      {
+        "counter": 0.0,
+        "edition": "blur",
+        "joker": "uptime",
+        "progress": 0,
+        "sell_bonus": 0,
+        "stickers": {
+          "leased": true,
+          "welded": true,
+          "worn": 5
+        }
+      },
+      {
+        "counter": 0.0,
+        "edition": "blur",
+        "joker": "upstream",
+        "progress": 0,
+        "sell_bonus": 0,
+        "stickers": {
+          "leased": true,
+          "welded": true,
+          "worn": 5
+        }
+      },
+      {
+        "counter": 0.0,
+        "edition": "blur",
+        "joker": "hotwire",
+        "progress": 0,
+        "sell_bonus": 0,
+        "stickers": {
+          "leased": false,
+          "welded": false,
+          "worn": null
+        }
+      }
+    ],
+    "jokers_hidden": false,
+    "juggle": 0,
+    "last_hand": null,
+    "last_used": null,
+    "levels": [
+      1,
+      2,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "locked": [],
+    "money": 200,
+    "most_jokers": 0,
+    "next_card_id": 52,
+    "offers": [],
+    "opened": null,
+    "pack_rng": {
+      "luck": 1,
+      "state": 2256545678134068036
+    },
+    "packs": [],
+    "pending_packs": [],
+    "phase": "blind_select",
+    "played_this_ante": [],
+    "plays": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "reroll_cost": 5,
+    "reward": null,
+    "round_rng": {
+      "luck": 1,
+      "state": 1191226578460243527
+    },
+    "run_deck": "think_pad",
+    "score": 0.0,
+    "score_rng": {
+      "luck": 1,
+      "state": 741218568471642817
+    },
+    "seed": 2026,
+    "seeded": false,
+    "shop_rerolls": 0,
+    "shop_rng": {
+      "luck": 1,
+      "state": 2557489987438186858
+    },
+    "skipped": [
+      "small"
+    ],
+    "skips": 1,
+    "sort_by": "rank",
+    "stake": "hypercar",
+    "starting_deck": 52,
+    "tag_rng": {
+      "luck": 1,
+      "state": 16587512447248178931
+    },
+    "tags": [
+      "series_a",
+      "price_free",
+      "stars100"
+    ],
+    "target_rng": {
+      "luck": 1,
+      "state": 13873668353297321339
+    },
+    "targets": {
+      "card": [
+        8,
+        "diamonds"
+      ],
+      "discard_suit": "hearts",
+      "hand": "high_card",
+      "rank": 10,
+      "suit": "spades"
+    },
+    "themes_used": [],
+    "unused_discards": 0,
+    "vendor_unlocked": false,
+    "version_hands": [
+      null,
+      null
+    ],
+    "victory": false,
+    "voucher_offers": [
+      "change_request"
+    ],
+    "voucher_rng": {
+      "luck": 1,
+      "state": 6733022041320805578
+    },
+    "vouchers": [
+      "overtime"
+    ],
+    "won": false
+  },
+  "version": 1
+}

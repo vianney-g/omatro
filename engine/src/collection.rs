@@ -177,6 +177,27 @@ impl Item {
         format!("{}:{inner}", self.family().id())
     }
 
+    /// The item an id names (none if it is gone), aliases included.
+    pub fn from_id(id: &str) -> Option<Item> {
+        let (family, inner) = id.split_once(':')?;
+        let family = Family::ALL.into_iter().find(|f| f.id() == family)?;
+        Some(match family {
+            Family::Joker => Item::Joker(from_id(inner)?),
+            Family::Deck => Item::Deck(from_id(inner)?),
+            Family::Theme => Item::Consumable(Consumable::Theme(from_id(inner)?)),
+            Family::Command => Item::Consumable(Consumable::Command(from_id(inner)?)),
+            Family::Oligarchy => Item::Consumable(Consumable::Oligarchy(from_id(inner)?)),
+            Family::Voucher => Item::Voucher(from_id(inner)?),
+            Family::Tag => Item::Tag(from_id(inner)?),
+            Family::Boss => Item::Boss(from_id(inner)?),
+            Family::Pack => Item::Pack(from_id(inner)?),
+            Family::Enhancement => Item::Enhancement(from_id(inner)?),
+            Family::Seal => Item::Seal(from_id(inner)?),
+            Family::Edition => Item::Edition(from_id(inner)?),
+            Family::Hand => Item::Hand(from_id(inner)?),
+        })
+    }
+
     pub fn name(self) -> String {
         match self {
             Item::Joker(j) => j.name().into(),

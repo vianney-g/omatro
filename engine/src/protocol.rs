@@ -11,6 +11,7 @@ use crate::joker::{Bonus, Joker};
 use crate::profile::{News, Profile};
 use crate::rng;
 use crate::run_deck::Deck;
+use crate::saves::{self, Outdated, SAVE_VERSION};
 use crate::score::Breakdown;
 use crate::stake::{Stake, StakeInfo};
 use serde::{Deserialize, Serialize};
@@ -190,16 +191,6 @@ pub struct LanguageInfo {
     pub name: &'static str,
 }
 
-/// Bumped when saves of older versions can no longer be read.
-pub const SAVE_VERSION: u32 = 1;
-
-/// A save file: the whole game, and the format it was written in.
-#[derive(Serialize, Deserialize)]
-struct Save {
-    version: u32,
-    game: Game,
-}
-
 /// Where the app keeps the game in progress: `$XDG_STATE_HOME/omatro/save.json`,
 /// else `~/.local/state/omatro/save.json`.
 pub fn default_save_path() -> Option<PathBuf> {
@@ -210,20 +201,28 @@ pub fn default_save_path() -> Option<PathBuf> {
     Some(state.join("omatro").join("save.json"))
 }
 
-/// Reads a save; the message says why it can't be resumed.
-fn load(path: &Path) -> Result<Option<Game>, String> {
+/// Reads a save, brought up to date (`saves.rs`); the message says why it
+/// can't be resumed.
+pub(crate) fn read_save(path: &Path) -> Result<Option<Game>, String> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("the saved game can't be read: {e}")),
     };
-    let unreadable = || "the saved game comes from another version of omatro".to_string();
-    let version: serde_json::Value = serde_json::from_str(&text).map_err(|_| unreadable())?;
-    if version["version"] != SAVE_VERSION {
-        return Err(unreadable());
+    let damaged = || "the saved game is damaged".to_string();
+    let mut save: serde_json::Value = serde_json::from_str(&text).map_err(|_| damaged())?;
+    match saves::upgrade_save(&mut save) {
+        Ok(()) => {}
+        Err(Outdated::Newer) => {
+            return Err("the saved game comes from a newer version of omatro".into());
+        }
+        Err(Outdated::Unreadable) => return Err(damaged()),
     }
-    let save: Save = serde_json::from_str(&text).map_err(|_| unreadable())?;
-    Ok(Some(save.game))
+    let game = serde_json::from_value(save["game"].take()).map_err(|e| {
+        eprintln!("omatro: {}: {e}", path.display());
+        damaged()
+    })?;
+    Ok(Some(game))
 }
 
 impl Session {
@@ -260,8 +259,17 @@ impl Session {
     /// Keeps a profile, read from this file and written back whenever it
     /// gains something.
     pub fn with_profile(mut self, path: PathBuf) -> Self {
-        self.profile = Some(Profile::load(&path));
-        self.profile_path = Some(path);
+        let (profile, writable) = Profile::load(&path);
+        self.profile = Some(profile);
+        // A profile of a newer version is used, never written over.
+        self.profile_path = writable.then_some(path);
+        self
+    }
+
+    /// Accepts `debug` commands, whatever `OMATRO_DEBUG` says.
+    #[cfg(test)]
+    pub(crate) fn with_debug(mut self) -> Self {
+        self.debug = true;
         self
     }
 
@@ -362,13 +370,7 @@ impl Session {
             return;
         }
         let save = serde_json::json!({ "version": SAVE_VERSION, "game": game });
-        let tmp = path.with_extension("json.tmp");
-        let written = path
-            .parent()
-            .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|_| std::fs::write(&tmp, save.to_string()))
-            .and_then(|_| std::fs::rename(&tmp, path));
-        if let Err(e) = written {
+        if let Err(e) = saves::write_atomic(path, &save.to_string()) {
             eprintln!("omatro: could not save the game to {}: {e}", path.display());
         }
     }
@@ -408,11 +410,17 @@ impl Session {
                 jokers = self.start_jokers.clone();
             }
             // The game it replaces, in the session or still in the save, goes
-            // to the history.
-            let previous = self
-                .game
-                .take()
-                .or_else(|| self.save.as_deref().and_then(|p| load(p).ok().flatten()));
+            // to the history. A save this version can't read is kept aside
+            // rather than written over.
+            let previous = self.game.take().or_else(|| {
+                let path = self.save.as_deref()?;
+                read_save(path)
+                    .inspect_err(|_| {
+                        saves::set_aside(path);
+                    })
+                    .ok()
+                    .flatten()
+            });
             if let (Some(profile), Some(previous)) = (&mut self.profile, &previous) {
                 let before = profile.clone();
                 profile.abandon(previous);
@@ -498,7 +506,7 @@ impl Session {
                     problem: None,
                 });
             };
-            return Ok(match load(path) {
+            return Ok(match read_save(path) {
                 Ok(game) => Response::SavedGame {
                     state: game.map(|g| g.state()),
                     problem: None,
@@ -511,7 +519,7 @@ impl Session {
         }
         if let Command::Resume = command {
             let path = self.save.as_ref().ok_or("no saved game")?;
-            let game = load(path)?.ok_or("no saved game")?;
+            let game = read_save(path)?.ok_or("no saved game")?;
             let game = self.game.insert(game);
             return Ok(Response::State {
                 state: game.state(),
@@ -847,6 +855,27 @@ mod tests {
         let mut other = Session::default().with_save(path.clone());
         assert!(send(&mut other, r#"{"cmd":"saved_game"}"#)["problem"].is_string());
         assert_eq!(send(&mut other, r#"{"cmd":"resume"}"#)["event"], "error");
+        // Nor is one of a newer version, which a new game sets aside rather
+        // than write over.
+        let newer = serde_json::json!({ "version": SAVE_VERSION + 1, "game": before });
+        std::fs::write(&path, newer.to_string()).unwrap();
+        assert_eq!(
+            send(&mut other, r#"{"cmd":"saved_game"}"#)["problem"],
+            "the saved game comes from a newer version of omatro"
+        );
+        send(&mut other, r#"{"cmd":"new_game","seed":8}"#);
+        let aside: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "bak"))
+            .collect();
+        assert_eq!(aside.len(), 1);
+        assert_eq!(
+            std::fs::read_to_string(&aside[0]).unwrap(),
+            newer.to_string()
+        );
+        // The new game took its place.
+        assert_eq!(read_save(&path).unwrap().unwrap().seed(), 8);
 
         // A lost game leaves nothing to resume.
         while send(&mut again, r#"{"cmd":"state"}"#)["state"]["phase"] == "playing" {

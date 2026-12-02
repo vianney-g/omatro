@@ -290,9 +290,17 @@ in English.
 The app's `Session` (`with_save(default_save_path())`, in `bridge.rs`) writes the whole
 `Game` to `~/.local/state/omatro/save.json` after each command that changes it, and
 removes it once the game is lost; `saved_game` and `resume` read it back. `Game` and
-everything in it derive `Serialize`/`Deserialize`: a field added later needs
-`#[serde(default)]` so that older saves still load, and a change older saves can't
-follow bumps `SAVE_VERSION` (they are then reported, not resumed). `make bot ARGS="300
+everything in it derive `Serialize`/`Deserialize`. From 1.0 on, an update must never
+lose the game in progress nor the profile (`saves.rs`): a field added later needs
+`#[serde(default)]`; a change older files can't follow (a field renamed or retyped,
+an item removed) bumps `SAVE_VERSION` or `PROFILE_VERSION` and adds a migration (on
+the JSON, from the version before) to `SAVE_MIGRATIONS` / `PROFILE_MIGRATIONS`; a
+renamed item can take `#[serde(alias)]` instead. `engine/saves/` keeps files written
+by each version (games in every phase, a profile) and the id of every item ever
+saved: `files_of_earlier_versions_still_load` reads them all, and `make docs` adds the
+current version's. Never edit or remove them. A file of a newer version is left as
+it is (a newer profile is read but not written), and one that can't be read is
+moved aside (`save.json.<seconds>.bak`) rather than written over. `make bot ARGS="300
 1 --chaos --save"` resumes every game in a new session every 25 commands and checks
 the state is the same. Tests and the `omatro-engine` binary never save. When testing
 the app, point `XDG_STATE_HOME` elsewhere for omatro only, or it replaces the

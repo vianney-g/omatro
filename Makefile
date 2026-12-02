@@ -6,9 +6,10 @@ OLD_PLUGIN := $(HOME)/.config/omarchy/plugins/io.github.vianney-g.omatro
 test:
 	cargo test --workspace
 
-# Regenerates the references in docs/ from the engine code.
+# Regenerates the references in docs/ from the engine code, and adds the
+# current version's files to engine/saves/ (those of earlier ones stay).
 docs:
-	UPDATE_DOCS=1 cargo test -q -p omatro-engine docs_are_up_to_date
+	UPDATE_DOCS=1 cargo test -q -p omatro-engine -- docs_are_up_to_date files_of_earlier_versions_still_load
 
 # Plays many games through the protocol: crashes, stuck games, broken
 # invariants, and wins per deck, joker and boss. ARGS="2000 1 --endless --chaos".

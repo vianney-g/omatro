@@ -1,0 +1,83 @@
+{
+  "achievements": [
+    "rtfm"
+  ],
+  "found": [
+    "deck:think_pad",
+    "hand:high_card"
+  ],
+  "history": [
+    {
+      "ante": 1,
+      "best_hand": 16.0,
+      "deck": "think_pad",
+      "ended": 1796231283,
+      "jokers": [],
+      "lost_to": null,
+      "main_hand": "high_card",
+      "outcome": "lost",
+      "seed": 4,
+      "stake": "daily_commute"
+    },
+    {
+      "ante": 1,
+      "best_hand": 15.0,
+      "deck": "think_pad",
+      "ended": 1796231283,
+      "jokers": [],
+      "lost_to": null,
+      "main_hand": "high_card",
+      "outcome": "lost",
+      "seed": 3,
+      "stake": "daily_commute"
+    },
+    {
+      "ante": 1,
+      "best_hand": 15.0,
+      "deck": "think_pad",
+      "ended": 1796231283,
+      "jokers": [],
+      "lost_to": null,
+      "main_hand": "high_card",
+      "outcome": "lost",
+      "seed": 2,
+      "stake": "daily_commute"
+    },
+    {
+      "ante": 1,
+      "best_hand": 16.0,
+      "deck": "think_pad",
+      "ended": 1796231283,
+      "jokers": [],
+      "lost_to": null,
+      "main_hand": "high_card",
+      "outcome": "lost",
+      "seed": 1,
+      "stake": "daily_commute"
+    }
+  ],
+  "stakes": {},
+  "stats": {
+    "best_ante": 1,
+    "best_hand": 16.0,
+    "best_streak": 0,
+    "blinds_won": 0,
+    "decks": {
+      "think_pad": {
+        "best_ante": 1,
+        "games": 4,
+        "won": 0
+      }
+    },
+    "games_abandoned": 0,
+    "games_lost": 4,
+    "games_won": 0,
+    "hands": {
+      "high_card": 16
+    },
+    "hands_played": 16,
+    "jokers_sold": 0,
+    "streak": 0
+  },
+  "version": 1
+}
