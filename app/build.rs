@@ -74,58 +74,24 @@ fn shaders() -> Vec<QResourceFile> {
         .collect()
 }
 
-/// The palette letters of the pixel art, in index order: transparent; the
-/// theme's foreground, accent, muted, background, warm, urgent, green, cyan,
-/// magenta and orange; `d` ink, always dark, and `l` light, always light (for
-/// outlines and highlights, whatever the theme); then, in capitals, the dark
-/// shades of accent, warm, urgent, green, cyan, magenta and orange.
-/// `shaders/palette.frag` and `art/art.py` follow the same order.
+/// The palette letters of the drawings, in `art/palette.hex`'s order:
+/// transparent; the theme's foreground, accent, muted, background, warm,
+/// urgent, green, cyan, magenta and orange; `d` ink, always dark, and `l`
+/// light, always light (for outlines and highlights, whatever the theme);
+/// then, in capitals, the dark shades of accent, warm, urgent, green, cyan,
+/// magenta and orange. `qml/VectorArt.qml` and `art/art.py` follow the same
+/// order.
 const ART_PALETTE: &str = ".kambwrgcpodlAWRGCPO";
 
-/// The drawings of `art/<dir>/<id>.txt`: a grid of palette letters (64 × 64
-/// for a joker or a boss, 64 × 40 for an oligarchy card, a command, a pack or
-/// a pull request), `#` lines being comments. Each
-/// becomes a greyscale PGM image, `art/<dir>/<id>.pgm`, whose grey is the
-/// palette index × 8, that `shaders/palette.frag` paints in the theme's
-/// colours. Gives the files and the ids drawn.
-fn drawings(dir: &str, out: &Path) -> (Vec<QResourceFile>, Vec<String>) {
-    println!("cargo:rerun-if-changed=art/{dir}");
-    let out = out.join(dir);
-    std::fs::create_dir_all(&out).unwrap();
-    let mut names: Vec<String> = std::fs::read_dir(format!("art/{dir}"))
-        .unwrap_or_else(|e| panic!("art/{dir}: {e}"))
+/// The ids drawn in `art/vector/<family>`, as `"id": true` entries.
+fn vector_ids(family: &str) -> Vec<String> {
+    let mut ids: Vec<String> = std::fs::read_dir(format!("art/vector/{family}"))
+        .unwrap_or_else(|e| panic!("art/vector/{family}: {e}"))
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-        .filter(|name| name.ends_with(".txt"))
+        .filter_map(|name| Some(name.strip_suffix(".svg")?.to_string()))
         .collect();
-    names.sort();
-    let mut files = Vec::new();
-    let mut ids = Vec::new();
-    for name in names {
-        let stem = name.trim_end_matches(".txt");
-        let text = std::fs::read_to_string(format!("art/{dir}/{name}")).unwrap();
-        let rows: Vec<&str> = text
-            .lines()
-            .map(str::trim_end)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .collect();
-        let width = rows.first().map_or(0, |r| r.chars().count());
-        assert!(
-            width > 0 && rows.iter().all(|r| r.chars().count() == width),
-            "art/{dir}/{name}: rows of letters of the same length expected"
-        );
-        let mut pgm = format!("P5 {width} {} 255\n", rows.len()).into_bytes();
-        for c in rows.iter().flat_map(|r| r.chars()) {
-            let index = ART_PALETTE
-                .find(c)
-                .unwrap_or_else(|| panic!("art/{dir}/{name}: unknown letter {c:?}"));
-            pgm.push(index as u8 * 8);
-        }
-        let file = out.join(format!("{stem}.pgm"));
-        std::fs::write(&file, pgm).unwrap();
-        files.push(QResourceFile::new(file).alias(format!("art/{dir}/{stem}.pgm")));
-        ids.push(format!("{stem:?}: true"));
-    }
-    (files, ids)
+    ids.sort();
+    ids.iter().map(|id| format!("{id:?}: true")).collect()
 }
 
 /// The attributes of an SVG element, `name="value"` pairs.
@@ -298,28 +264,23 @@ fn vector_art(out: &Path) -> QResourceFile {
     QResourceFile::new(file).alias("qml/Vector.js")
 }
 
-/// The joker drawings (`art/jokers`), the bosses' (`art/bosses`), the
-/// oligarchy cards' (`art/oligarchy`), the commands' (`art/commands`), the
-/// packs' (`art/packs`) and the pull requests' (`art/vouchers`, one per pair),
-/// see `drawings`; the theme pictures of `art/themes/<id>.png` keep their own
-/// colours (those of the theme they show): they go in as they are. `qml/Drawn.js`
-/// lists what is drawn (`Drawn.ids` for the jokers, `Drawn.oligarchy`,
-/// `Drawn.commands`, `Drawn.packs`, `Drawn.bosses`, `Drawn.vouchers`,
-/// `Drawn.themes`), so that the others are not looked for.
+/// The drawings: the vector ones (`vector_art`) and the theme pictures of
+/// `art/themes/<id>.png`, which keep their own colours (those of the theme
+/// they show) and go in as they are. `qml/Drawn.js` lists what is drawn
+/// (`Drawn.ids` for the jokers, `Drawn.oligarchy`, `Drawn.commands`,
+/// `Drawn.packs`, `Drawn.bosses`, `Drawn.vouchers`, `Drawn.themes`), so that
+/// the others are not looked for.
 fn art() -> Vec<QResourceFile> {
     println!("cargo:rerun-if-changed=art/themes");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("art");
-    let (mut files, jokers) = drawings("jokers", &out);
-    let (oligarchy_files, oligarchy) = drawings("oligarchy", &out);
-    files.extend(oligarchy_files);
-    let (command_files, commands) = drawings("commands", &out);
-    files.extend(command_files);
-    let (pack_files, packs) = drawings("packs", &out);
-    files.extend(pack_files);
-    let (boss_files, bosses) = drawings("bosses", &out);
-    files.extend(boss_files);
-    let (voucher_files, vouchers) = drawings("vouchers", &out);
-    files.extend(voucher_files);
+    std::fs::create_dir_all(&out).unwrap();
+    let mut files = Vec::new();
+    let jokers = vector_ids("jokers");
+    let oligarchy = vector_ids("oligarchy");
+    let commands = vector_ids("commands");
+    let packs = vector_ids("packs");
+    let bosses = vector_ids("bosses");
+    let vouchers = vector_ids("vouchers");
     let mut themes: Vec<String> = std::fs::read_dir("art/themes")
         .unwrap_or_else(|e| panic!("art/themes: {e}"))
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())

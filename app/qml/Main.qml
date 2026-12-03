@@ -1194,7 +1194,6 @@ Window {
       else if (k === Qt.Key_W) settings.wallpaper = !settings.wallpaper
       else if (k === Qt.Key_T) root.nextTheme()
       else if (k === Qt.Key_A) root.nextAnimationSpeed()
-      else if (k === Qt.Key_V) Style.vectorArt = !Style.vectorArt
       // A guide bubble: Enter reads it, Escape skips the guide.
       else if (root.guideStep !== "" && (k === Qt.Key_Return || k === Qt.Key_Enter)) root.guideMarkRead(root.guideStep)
       else if (root.guideStep !== "" && k === Qt.Key_Escape) settings.guideState = "off"

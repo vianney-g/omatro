@@ -4,8 +4,8 @@ import omatro
 import "Vector.js" as Vector
 
 // A vector drawing of art/vector/<family>/<id>.svg (build.rs turns it into
-// Vector.js), drawn with Qt Quick Shapes in the theme's colours: the palette
-// letters of the pixel art, worked out as shaders/palette.frag does. It
+// Vector.js), drawn with Qt Quick Shapes in the theme's colours: each
+// palette letter (build.rs's ART_PALETTE) worked out from the theme. It
 // fills the item, which should keep the drawing's shape (64 × 64 for a joker).
 Item {
   id: root
@@ -20,7 +20,7 @@ Item {
   }
   function luma(c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b }
 
-  // How far a shade goes towards black (as palette.frag).
+  // How far a shade goes towards black.
   readonly property real shade: 0.35
   readonly property bool darkTheme: luma(Colors.background) < luma(Colors.foreground)
   readonly property var colours: {

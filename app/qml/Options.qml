@@ -44,7 +44,7 @@ Rectangle {
     { title: "Anywhere", keys: [
       ["J, Shift+←/→", "choose a joker, move it"], ["X", "sell the chosen joker"],
       ["Ctrl+1-9", "apply a consumable"], ["Ctrl+Shift+1-9", "sell a consumable"],
-      ["I", "fastfetch"], ["P", "the deck"], ["A", "animation speed"], ["V", "drawing style"], ["T", "theme"], ["C", "collection"], ["Ctrl+N", "new game"], ["O", "settings"], ["Ctrl+Q", "quit"] ] },
+      ["I", "fastfetch"], ["P", "the deck"], ["A", "animation speed"], ["T", "theme"], ["C", "collection"], ["Ctrl+N", "new game"], ["O", "settings"], ["Ctrl+Q", "quit"] ] },
   ]
 
   // Key names as the keyboard reads in the language (Maj, Entrée…).
