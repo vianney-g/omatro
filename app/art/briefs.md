@@ -1695,10 +1695,11 @@ Themes.
 
 Playing cards.
 
-- **Shows:** an open construction kit box, playing cards stacked like
-  bricks into a little wall.
-- **Prompt:** an open cardboard construction kit box, blank playing cards
-  stacked like bricks into a small wall in front of it
+- **Shows:** an open cardboard box, playing cards bursting out of it in a
+  fan, two more flying off (the maintainer's change from a wall of cards
+  stacked like bricks).
+- **Prompt:** an open cardboard box, playing cards bursting out of it in a
+  fan, two cards flying off to the sides
 
 ### jokers-git — *Unstable, untested, irresistible.*
 
