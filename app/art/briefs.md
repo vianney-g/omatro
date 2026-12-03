@@ -1318,10 +1318,11 @@ Gives 1 selected card Blur, Shadow or Animated.
 
 Creates a random AUR joker; sets money to $0.
 
-- **Shows:** a crowbar levering an office building off the ground, an empty
-  open wallet under it (the pun on leverage).
-- **Prompt:** a big red crowbar lifting an office building off the ground,
-  an empty open wallet lying underneath
+- **Shows:** a seesaw on its pivot: one small coin at the low end lifts
+  an office building at the high end (leverage; the maintainer's change
+  from a crowbar, too busy at this size).
+- **Prompt:** a red plank seesaw on a gold pivot, a single small gold coin
+  on the low end lifting an office building on the high end
 
 ### Monopoly — *One suit to rule them all.*
 
