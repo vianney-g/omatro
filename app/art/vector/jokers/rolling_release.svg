@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M2 60 H62" fill="none" stroke="#a9b1d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2 34 H10 M4 42 H12 M2 50 H8" fill="none" stroke="#a9b1d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="36" cy="38" r="21" fill="#e0af68" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52.00 38.00 Q54.13 42.14 50.42 44.94 Q50.54 49.60 45.98 50.51 Q44.07 54.76 39.56 53.60 Q36.00 56.60 32.44 53.60 Q27.93 54.76 26.02 50.51 Q21.46 49.60 21.58 44.94 Q17.87 42.14 20.00 38.00 Q17.87 33.86 21.58 31.06 Q21.46 26.40 26.02 25.49 Q27.93 21.24 32.44 22.40 Q36.00 19.40 39.56 22.40 Q44.07 21.24 45.98 25.49 Q50.54 26.40 50.42 31.06 Q54.13 33.86 52.00 38.00 Z" fill="#ad8ee6"/>
+  <circle cx="36" cy="38" r="7" fill="#927244"/>
+  <circle cx="36" cy="38" r="5.5" fill="#1a1b26" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52.00 38.00 Q54.13 42.14 50.42 44.94 Q50.54 49.60 45.98 50.51 Q44.07 54.76 39.56 53.60 Q36.00 56.60 32.44 53.60 Q27.93 54.76 26.02 50.51 Q21.46 49.60 21.58 44.94 Q17.87 42.14 20.00 38.00 Q17.87 33.86 21.58 31.06 Q21.46 26.40 26.02 25.49 Q27.93 21.24 32.44 22.40 Q36.00 19.40 39.56 22.40 Q44.07 21.24 45.98 25.49 Q50.54 26.40 50.42 31.06 Q54.13 33.86 52.00 38.00 Z" fill="none" stroke="#705c96" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46.72 36.31 L48.32 39.09 L47.28 39.69 L45.68 36.91 Z" fill="#f7768e"/>
+  <path d="M45.3 43.6 L44.74 46.75 L43.56 46.54 L44.11 43.39 Z" fill="#cbd0e6"/>
+  <path d="M39.52 48.26 L37.07 50.32 L36.3 49.4 L38.75 47.34 Z" fill="#9ece6a"/>
+  <path d="M32.1 48.13 L28.9 48.13 L28.9 46.93 L32.1 46.93 Z" fill="#7aa2f7"/>
+  <path d="M26.5 43.25 L24.05 41.19 L24.82 40.27 L27.27 42.33 Z" fill="#e0af68"/>
+  <path d="M25.35 35.92 L24.79 32.77 L25.98 32.56 L26.53 35.71 Z" fill="#f7768e"/>
+  <path d="M29.18 29.56 L30.78 26.79 L31.82 27.39 L30.22 30.16 Z" fill="#cbd0e6"/>
+  <path d="M36.2 27.15 L39.21 26.06 L39.62 27.18 L36.61 28.28 Z" fill="#9ece6a"/>
+  <path d="M43.13 29.82 L46.14 30.91 L45.72 32.04 L42.72 30.95 Z" fill="#7aa2f7"/>
+  <path d="M24 26 Q28 21 34 20" fill="none" stroke="#cbd0e6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 60 Q14 56 10 60 M58 60 Q60 57 62 59" fill="none" stroke="#a9b1d6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

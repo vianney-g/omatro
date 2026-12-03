@@ -1245,8 +1245,8 @@ Played kings and queens each give ×2 mult.
 
 Gains ×1 mult when a face card is destroyed.
 
-- **Shows:** a cheetah running, flames behind: blazingly fast, never a portrait.
-- **Prompt:** a cheetah running blazingly fast, flames trailing behind it
+- **Shows:** a sneaker running on flames: blazingly fast, never a portrait.
+- **Prompt:** a sneaker dashing forward, flames trailing behind it
 
 # Oligarchy cards
 
@@ -1318,10 +1318,11 @@ Gives 1 selected card Blur, Shadow or Animated.
 
 Creates a random AUR joker; sets money to $0.
 
-- **Shows:** a crowbar levering an office building off the ground, an empty
-  open wallet under it (the pun on leverage).
-- **Prompt:** a big red crowbar lifting an office building off the ground,
-  an empty open wallet lying underneath
+- **Shows:** a seesaw on its pivot: one small coin at the low end lifts
+  an office building at the high end (leverage; the maintainer's change
+  from a crowbar, too busy at this size).
+- **Prompt:** a red plank seesaw on a gold pivot, a single small gold coin
+  on the low end lifting an office building on the high end
 
 ### Monopoly — *One suit to rule them all.*
 
@@ -1694,10 +1695,11 @@ Themes.
 
 Playing cards.
 
-- **Shows:** an open construction kit box, playing cards stacked like
-  bricks into a little wall.
-- **Prompt:** an open cardboard construction kit box, blank playing cards
-  stacked like bricks into a small wall in front of it
+- **Shows:** an open cardboard box, playing cards bursting out of it in a
+  fan, two more flying off (the maintainer's change from a wall of cards
+  stacked like bricks).
+- **Prompt:** an open cardboard box, playing cards bursting out of it in a
+  fan, two cards flying off to the sides
 
 ### jokers-git — *Unstable, untested, irresistible.*
 

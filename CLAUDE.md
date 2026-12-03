@@ -111,38 +111,43 @@ than push the play area out.
   after its enhancement (`heat.frag` for Overclocked, `foil.frag` for
   Enterprise); a new enhancement gets its look there. Check them in a real
   window: offscreen draws no shader.
-- Joker drawings: `app/art/jokers/<id>.txt` is a square pixel art (64 × 64), one palette
-  letter per pixel (`.` transparent, theme colours, an ink always dark and a
-  light always light, dark shades: `ART_PALETTE` in `build.rs`), never animated (the maintainer's choice).
-  `build.rs` turns them into greyscale images and `Drawn.js` (the ids
-  drawn); `JokerArt.qml` paints them with
-  `shaders/palette.frag`, so they follow the theme. Compact (`JokerView.compact`:
-  the joker row, the shop, packs, the resume screen), a drawn joker shows its
-  drawing, name, badge, stickers and edition; hovered, what it says shows in a
-  bubble (`CardPeek`, asked through the `Peek` singleton: under the joker row,
-  beside the joker elsewhere), with the glossary of its terms, without the
-  drawing the hovered form shows already. The collection's joker tiles show the drawing and name
-  the same way. Jokers not drawn keep their text card. Theme cards have a
-  picture instead (`app/art/themes/<id>.png`, 64 × 40, in the theme's own
-  colours, embedded as is and listed in `Drawn.themes`); oligarchy cards and commands
-  have palette-letter drawings like the jokers' but 64 × 40 (`app/art/oligarchy`,
-  `app/art/commands`, `Drawn.oligarchy`, `Drawn.commands`, `JokerArt` with
-  `family: "oligarchy"` or `"commands"`); so do packs, one per kind
-  (`app/art/packs`, `Drawn.packs`), which `PackView` stacks by size: a frame
-  for a normal pack, two for `-full`, three and a passing shine for `-meta`,
-  the quip in the hover bubble. Bosses have square portraits like the jokers'
-  (`app/art/bosses`, `Drawn.bosses`, `JokerArt` with `family: "bosses"`), on
-  the boss card of `BlindSelect`, beside the boss in the left panel and in
-  the collection. The collection's ids are `<family>:<id>`, the family as
-  serialized (`pack:coreutils`, `boss:paywall`), not its label. Pull requests have
-  one 64 × 40 drawing per pair (`app/art/vouchers`, named after the first,
-  `Drawn.vouchers`); the second of a pair (`follows`, in `VoucherInfo` and the
-  collection's entries) is `VoucherView`'s deluxe card. All show
-  framed at the top of `ConsumableView`, compact (picture, name, what it does
-  now; the rest in `CardPeek`'s bubble while hovered), and beside
-  the name in the collection. `app/art/README.md` has the style and the workflow
-  (`art.py import` / `preview`), `app/art/briefs.md` what each drawing shows
-  (proposed to the maintainer first, as names are).
+- Drawings: `app/art/vector/<family>/<id>.svg` (jokers, bosses, oligarchy,
+  commands, packs, vouchers), plain shapes drawn with the reference colours of
+  `app/art/palette.hex` only, each standing for its palette letter
+  (`ART_PALETTE` in `build.rs`: theme colours, an ink `d` always dark for
+  outlines, a light `l` always light for highlights, dark shades in
+  capitals, foreground `k` for lines that stand alone on the card), never
+  animated (the maintainer's choice). `build.rs` (`vector_art`) turns them
+  into `Vector.js`, refusing groups, transforms, gradients and styles, and
+  `Drawn.js` (the ids drawn); `JokerArt.qml` (with `family`) draws them
+  through `VectorArt.qml` with Qt Quick Shapes in the theme's colours.
+  Compact (`JokerView.compact`: the joker row, the shop, packs, the resume
+  screen), a drawn joker shows its drawing, name, badge, stickers and
+  edition; hovered, what it says shows in a bubble (`CardPeek`, asked
+  through the `Peek` singleton: under the joker row, beside the joker
+  elsewhere), with the glossary of its terms, without the drawing the
+  hovered form shows already. The collection's joker tiles show the drawing
+  and name the same way. Jokers not drawn keep their text card. Theme cards
+  have a picture instead (`app/art/themes/<id>.png`, 64 × 40, in the theme's
+  own colours, embedded as is and listed in `Drawn.themes`); oligarchy cards
+  and commands have 64 × 40 drawings (`Drawn.oligarchy`, `Drawn.commands`);
+  so do packs, one per kind (`Drawn.packs`), which `PackView` stacks by
+  size: a frame for a normal pack, two for `-full`, three and a passing
+  shine for `-meta`, the quip in the hover bubble. Bosses have square
+  portraits like the jokers' (`Drawn.bosses`), on the boss card of
+  `BlindSelect`, beside the boss in the left panel and in the collection.
+  The collection's ids are `<family>:<id>`, the family as serialized
+  (`pack:coreutils`, `boss:paywall`), not its label. Pull requests have one
+  64 × 40 drawing per pair (`vouchers`, named after the first,
+  `Drawn.vouchers`); the second of a pair (`follows`, in `VoucherInfo` and
+  the collection's entries) is `VoucherView`'s deluxe card. All show framed
+  at the top of `ConsumableView`, compact (picture, name, what it does now;
+  the rest in `CardPeek`'s bubble while hovered), and beside the name in
+  the collection. `app/art/README.md` has the style (fine ink outline, flat
+  colours, one shade, a light highlight; bosses truly mean) and the
+  workflow (`art.py preview <id>...`, on four themes, light and dark
+  alike), `app/art/briefs.md` what each drawing shows (proposed to the
+  maintainer first, as names are).
 - The guided first game: `Guide.qml` shows one bubble at a time (a clickable
   `Bubble`), pointing at what it explains. Main decides the step due (`guideDue`: the
   phase, the selection, the steps read in `settings.guideSeen`) and what it points at

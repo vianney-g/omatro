@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path d="M2 26 H16 V21 L27 30 L16 39 V34 H2 Z" fill="#7aa2f7" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62 26 H48 V21 L37 30 L48 39 V34 H62 Z" fill="#9ece6a" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27.5 62 V50 H22.5 L32 39 L41.5 50 H36.5 V62 Z" fill="#ad8ee6" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32.00 16.00 L34.91 22.01 L41.00 19.28 L39.36 25.75 L45.79 27.57 L40.37 31.48 L44.12 37.00 L37.46 36.51 L36.79 43.16 L32.00 38.50 L27.21 43.16 L26.54 36.51 L19.88 37.00 L23.63 31.48 L18.21 27.57 L24.64 25.75 L23.00 19.28 L29.09 22.01 Z" fill="#e0af68" stroke="#101017" stroke-width="1.43" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34.39 23.42 L34.86 27.21 L38.64 27.77 L35.97 30.50 L37.88 33.80 L34.09 33.41 L32.70 36.97 L30.63 33.76 L26.99 34.89 L28.21 31.27 L25.05 29.13 L28.64 27.83 L28.35 24.03 L31.60 26.02 Z" fill="#cbd0e6"/>
+  <circle cx="13" cy="14" r="3" fill="#cbd0e6" stroke="#101017" stroke-width="1.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52" cy="12" r="2.2" fill="#cbd0e6" stroke="#101017" stroke-width="1.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="55" cy="50" r="2.5" fill="#cbd0e6" stroke="#101017" stroke-width="1.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 12 L24 16 M42 11 L40.5 15.5 M48 45 L45 42 M16 45 L19 42" fill="none" stroke="#a9b1d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

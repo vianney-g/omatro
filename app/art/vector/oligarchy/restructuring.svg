@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40">
+  <path d="M10 22 L54 22 L62 38 L2 38 Z" fill="#4f69a1" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 22 L14 38 M32 22 L32 38 M43 22 L50 38 M6 29.5 L58 29.5" fill="none" stroke="#101017" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="37.5" y="25" width="6" height="3" rx="1" fill="#f7768e" stroke="#101017" stroke-width="1.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40.5 28 L40.5 31.5" fill="none" stroke="#101017" stroke-width="2.76" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40.5 28 L40.5 31.5" fill="none" stroke="#f7768e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="23.5" y="25.5" width="2.4" height="6" fill="#927244" stroke="#101017" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="38" y="25.5" width="2.4" height="6" fill="#927244" stroke="#101017" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="22" y="23" width="20" height="3" rx="0.8" fill="#927244" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26.5" y="13.5" width="11" height="8" rx="1" fill="#cbd0e6" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="28.2" y="15.1" width="7.6" height="4.8" fill="#e0af68"/>
+  <path d="M32 21.5 L32 23" fill="none" stroke="#101017" stroke-width="2.96" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 21.5 L32 23" fill="none" stroke="#cbd0e6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 10 Q18.54 12.46 21 13 Q18.54 13.54 18 16 Q17.46 13.54 15 13 Q17.46 12.46 18 10 Z" fill="#e0af68" stroke="#101017" stroke-width="1.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 5.6 Q47.612 8.388 50.4 9 Q47.612 9.612 47 12.4 Q46.388 9.612 43.6 9 Q46.388 8.388 47 5.6 Z" fill="#e0af68" stroke="#101017" stroke-width="1.04" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 17 Q49.36 18.64 51 19 Q49.36 19.36 49 21 Q48.64 19.36 47 19 Q48.64 18.64 49 17 Z" fill="#e0af68" stroke="#101017" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 19 Q13.36 20.64 15 21 Q13.36 21.36 13 23 Q12.64 21.36 11 21 Q12.64 20.64 13 19 Z" fill="#e0af68" stroke="#101017" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
