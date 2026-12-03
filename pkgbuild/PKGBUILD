@@ -1,6 +1,6 @@
 # Maintainer: Vianney Gremmel <vianneygremmel@gmail.com>
 pkgname=omatro
-pkgver=0.10.0
+pkgver=0.11.0
 pkgrel=1
 pkgdesc="A Balatro-like card game for Omarchy, in the colors of your theme"
 arch=('x86_64')
@@ -11,7 +11,7 @@ makedepends=('cargo' 'qt6-shadertools')
 # cxx-qt's C++ objects can't link with LTO.
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('9dc6a3584b7bf9968acdcb0b9053e905b344f75dd7ca8fd5e7e7f2822c7748e5')
+sha256sums=('d2ccbecf8099e1220948a078f8b2f88120bedd5bc462dd99dd34071b0a383c07')
 
 prepare() {
   cd "$pkgname-$pkgver"
