@@ -153,7 +153,7 @@ than push the play area out.
   `Vector.js`, refusing groups, transforms, gradients and styles, and
   `VectorArt.qml` draws them with Qt Quick Shapes in the theme's colours.
   `JokerArt` prefers a vector drawing when there is one, so every place that
-  shows a drawing gets it. The style (thick ink outline, flat colours, one
+  shows a drawing gets it. The style (fine ink outline, flat colours, one
   shade, a light highlight; some abstract like Omarchy's logo, or fake pixel
   on a 16 × 16 grid) is in `app/art/README.md`; draw from the briefs, and
   check with `art.py vpreview <id>...` (four themes, beside the pixel

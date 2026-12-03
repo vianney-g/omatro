@@ -4,16 +4,16 @@
   <path d="M5 31 L3.5 29.5 M5 33.5 L3 33.5 M5.3 35.8 L3.6 37.5 M11 31 L12.5 29.5 M11 33.5 L13 33.5 M10.7 35.8 L12.4 37.5" stroke="#a9b1d6" stroke-width="1.2" stroke-linecap="round"/>
   <ellipse cx="8" cy="33.6" rx="3.2" ry="3.4" fill="#101017" stroke="#a9b1d6" stroke-width="1"/>
   <circle cx="6.9" cy="33" r="0.8" fill="#cbd0e6"/><circle cx="9.1" cy="33" r="0.8" fill="#cbd0e6"/>
-  <path d="M16 20 L24 13 L50 13 L42 20 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M42 20 L50 13 L50 52 L42 59 Z" fill="#a9b1d6" stroke="#101017" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="16" y="20" width="26" height="39" rx="1.5" fill="#cbd0e6" stroke="#101017" stroke-width="2.5"/>
+  <path d="M16 20 L24 13 L50 13 L42 20 Z" fill="#cbd0e6" stroke="#101017" stroke-width="1.62" stroke-linejoin="round"/>
+  <path d="M42 20 L50 13 L50 52 L42 59 Z" fill="#a9b1d6" stroke="#101017" stroke-width="1.62" stroke-linejoin="round"/>
+  <rect x="16" y="20" width="26" height="39" rx="1.5" fill="#cbd0e6" stroke="#101017" stroke-width="1.62"/>
   <path d="M27 16.5 Q30 15 33 16.5 Q35 15.5 37 16.5" fill="none" stroke="#414868" stroke-width="1.6" stroke-linecap="round"/>
-  <rect x="20" y="24" width="18" height="7" rx="1" fill="#414868" stroke="#101017" stroke-width="1.5"/>
-  <path d="M23 27.5 L35 27.5" stroke="#101017" stroke-width="1.5" stroke-linecap="round"/>
-  <rect x="20" y="34" width="18" height="4" rx="1" fill="#414868" stroke="#101017" stroke-width="1.5"/>
-  <path d="M29 33 L39 31 L40.5 40.5 L30.5 42.5 Z" fill="#e0af68" stroke="#101017" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="20" y="24" width="18" height="7" rx="1" fill="#414868" stroke="#101017" stroke-width="0.98"/>
+  <path d="M23 27.5 L35 27.5" stroke="#101017" stroke-width="0.98" stroke-linecap="round"/>
+  <rect x="20" y="34" width="18" height="4" rx="1" fill="#414868" stroke="#101017" stroke-width="0.98"/>
+  <path d="M29 33 L39 31 L40.5 40.5 L30.5 42.5 Z" fill="#e0af68" stroke="#101017" stroke-width="0.98" stroke-linejoin="round"/>
   <path d="M31.2 35.4 Q33 33.6 34.5 35 T38 33.6 M31.7 38.6 Q33.5 36.8 35 38.2 T37.8 37.4" fill="none" stroke="#f7768e" stroke-width="1.2" stroke-linecap="round"/>
-  <circle cx="23.5" cy="46" r="3" fill="#a9b1d6" stroke="#101017" stroke-width="1.5"/>
+  <circle cx="23.5" cy="46" r="3" fill="#a9b1d6" stroke="#101017" stroke-width="0.98"/>
   <circle cx="30" cy="46" r="1.5" fill="#9ece6a"/>
-  <path d="M20 52 L38 52 M20 55 L38 55" stroke="#101017" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M20 52 L38 52 M20 55 L38 55" stroke="#101017" stroke-width="0.98" stroke-linecap="round"/>
 </svg>

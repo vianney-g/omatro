@@ -153,7 +153,8 @@ theme's colours. Plain shapes only (`path`, `circle`, `ellipse`, `rect`,
 `polygon`, with presentation attributes): no groups, transforms, gradients
 nor styles. A 64 × 64 view box for a joker or a boss, 64 × 40 for the others.
 
-Style: a thick ink (`d`) outline (2.5 units) on bodies, flat colours, one
+Style: a fine ink (`d`) outline (about 1.6 units: thicker ones eat the
+details at card size) on bodies, flat colours, one
 shade (the capitals) and a light (`l`) highlight; lines that stand alone on
 the card (webs, legs, motion lines) in the foreground (`k`), seen on every
 theme. Some drawings may go abstract (flat geometric shapes, as Omarchy's

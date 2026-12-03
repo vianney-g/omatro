@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <path d="M32 18 Q28 10 22 12" fill="none" stroke="#927244" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M33 17 Q37 8 46 11 Q42 18 33 17 Z" fill="#678645" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M32 20 Q22 14 14 22 Q6 32 12 46 Q18 58 28 56 Q32 54.5 36 56 Q46 58 52 46 Q58 32 50 22 Q42 14 32 20 Z" fill="#f7768e" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 17 Q37 8 46 11 Q42 18 33 17 Z" fill="#678645" stroke="#101017" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 20 Q22 14 14 22 Q6 32 12 46 Q18 58 28 56 Q32 54.5 36 56 Q46 58 52 46 Q58 32 50 22 Q42 14 32 20 Z" fill="#f7768e" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M14 30 Q18 26 22 31 Q20 37 15 36 Z M40 44 Q46 40 50 44 Q48 51 42 50 Z M28 48 Q31 46 33 48.5 Q31 51 28 50 Z" fill="#927244"/>
   <path d="M18 24 Q21 21 25 21" fill="none" stroke="#cbd0e6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   <ellipse cx="38" cy="32" rx="4.5" ry="3.2" fill="#101017"/>
-  <path d="M38 31 Q40 22 47 22 Q53 22 53 16" fill="none" stroke="#101017" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 31 Q40 22 47 22 Q53 22 53 16" fill="none" stroke="#101017" stroke-width="6.09" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M38 31 Q40 22 47 22 Q53 22 53 16" fill="none" stroke="#eb927b" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="52" cy="13" r="5" fill="#eb927b" stroke="#101017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="52" cy="13" r="5" fill="#eb927b" stroke="#101017" stroke-width="1.43" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="50.5" cy="12" r="1.1" fill="#101017"/>
   <circle cx="54" cy="12" r="1.1" fill="#101017"/>
   <path d="M49.5 15 Q52 17.5 55 15" fill="none" stroke="#101017" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>

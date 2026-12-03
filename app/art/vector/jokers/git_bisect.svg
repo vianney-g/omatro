@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <path d="M4 56 H60" fill="none" stroke="#a9b1d6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M30 48 L8 46 Q4 46 4 50 Q4 54 8 54 L30 54 Z" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36 48 H52 Q60 48 60 51 Q60 54 52 54 H36 Z" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 48 L8 46 Q4 46 4 50 Q4 54 8 54 L30 54 Z" fill="#eb927b" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 48 H52 Q60 48 60 51 Q60 54 52 54 H36 Z" fill="#eb927b" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M12 47 V50 M20 47.5 V51 M42 48 V51 M48 48 V51" fill="none" stroke="#995f50" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M52 48 Q56 40 54 38 M55 49 Q62 44 62 40 M54 48 Q52 40 48 40" fill="none" stroke="#9ece6a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M30 48 V54 M36 48 V54" fill="none" stroke="#e0af68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M30 22 H37 V46 Q37 50 33 54 Q30 50 30 46 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 22 H37 V46 Q37 50 33 54 Q30 50 30 46 Z" fill="#cbd0e6" stroke="#101017" stroke-width="1.43" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M33 25 V46" fill="none" stroke="#a9b1d6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="28.5" y="8" width="10" height="14" rx="2" fill="#101017" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="28.5" y="8" width="10" height="14" rx="2" fill="#101017" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="33.5" cy="12" r="1" fill="#414868"/>
   <circle cx="33.5" cy="17" r="1" fill="#414868"/>
   <path d="M24 44 L28 40 M40 40 L44 38" fill="none" stroke="#a9b1d6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M2 60 V40 Q3 33 12 33 Q16 22 27 23 Q35 24 38 30 Q40 33 42 30 L38.5 19 Q33 17 32.5 11.5 Q32 5 38.5 3.5 Q46 2 50.5 6 Q54.5 10 53.5 17 L57 38 Q58 53 44 57 Q36 60 26 59 Z" fill="#eb927b" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M2 60 V40 Q3 33 12 33 Q16 22 27 23 Q35 24 38 30 Q40 33 42 30 L38.5 19 Q33 17 32.5 11.5 Q32 5 38.5 3.5 Q46 2 50.5 6 Q54.5 10 53.5 17 L57 38 Q58 53 44 57 Q36 60 26 59 Z" fill="#eb927b" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M35 8.5 Q38.5 7.5 42 8.5 M34 12.5 Q37.5 11.5 41 12.5" fill="none" stroke="#995f50" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M36.5 16.5 Q41 13 47 14" fill="none" stroke="#101017" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36.5 16.5 Q41 13 47 14" fill="none" stroke="#101017" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M38 30.5 Q41 34 45 32" fill="none" stroke="#995f50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M16 31 Q21 26.5 28 27" fill="none" stroke="#cbd0e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M14 46 Q26 52 42 48" fill="none" stroke="#995f50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="-2" y="36" width="9" height="26" rx="2" fill="#7aa2f7" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="-2" y="36" width="9" height="26" rx="2" fill="#7aa2f7" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M22 7 Q22.72 10.28 26 11 Q22.72 11.72 22 15 Q21.28 11.72 18 11 Q21.28 10.28 22 7 Z" fill="#e0af68"/>
   <path d="M61 23.4 Q61.468 25.532 63.6 26 Q61.468 26.468 61 28.6 Q60.532 26.468 58.4 26 Q60.532 25.532 61 23.4 Z" fill="#e0af68"/>
   <path d="M10 19.8 Q10.396 21.604 12.2 22 Q10.396 22.396 10 24.2 Q9.604 22.396 7.8 22 Q9.604 21.604 10 19.8 Z" fill="#e0af68"/>

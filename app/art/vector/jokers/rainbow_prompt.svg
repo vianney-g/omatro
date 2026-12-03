@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M5.8 42 A26.2 26.2 0 0 1 58.2 42" fill="none" stroke="#101017" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M5.8 42 A26.2 26.2 0 0 1 58.2 42" fill="none" stroke="#101017" stroke-width="1.04" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M7.0 42 A25.0 25.0 0 0 1 57.0 42" fill="none" stroke="#f7768e" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M9.4 42 A22.6 22.6 0 0 1 54.6 42" fill="none" stroke="#eb927b" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M11.8 42 A20.2 20.2 0 0 1 52.2 42" fill="none" stroke="#e0af68" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M14.2 42 A17.8 17.8 0 0 1 49.8 42" fill="none" stroke="#9ece6a" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M16.6 42 A15.4 15.4 0 0 1 47.4 42" fill="none" stroke="#7aa2f7" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
   <path d="M19.0 42 A13.0 13.0 0 0 1 45.0 42" fill="none" stroke="#ad8ee6" stroke-width="2.6" stroke-linecap="butt" stroke-linejoin="round"/>
-  <path d="M19.3 42 A12.7 12.7 0 0 1 44.7 42" fill="none" stroke="#101017" stroke-width="1.6" stroke-linecap="butt" stroke-linejoin="round"/>
-  <path d="M2 50 Q1 43 7 42 Q9 36 15 38 Q20 35 23 40 Q28 41 26 47 Q27 52 21 52 H6 Q2 52 2 50 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M38 50 Q37 43 43 42 Q45 36 51 38 Q56 35 59 40 Q64 41 62 47 Q63 52 57 52 H42 Q38 52 38 50 Z" fill="#cbd0e6" stroke="#101017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19.3 42 A12.7 12.7 0 0 1 44.7 42" fill="none" stroke="#101017" stroke-width="1.04" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M2 50 Q1 43 7 42 Q9 36 15 38 Q20 35 23 40 Q28 41 26 47 Q27 52 21 52 H6 Q2 52 2 50 Z" fill="#cbd0e6" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 50 Q37 43 43 42 Q45 36 51 38 Q56 35 59 40 Q64 41 62 47 Q63 52 57 52 H42 Q38 52 38 50 Z" fill="#cbd0e6" stroke="#101017" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M32 5 Q32.54 7.46 35 8 Q32.54 8.54 32 11 Q31.46 8.54 29 8 Q31.46 7.46 32 5 Z" fill="#e0af68"/>
   <path d="M10 19.8 Q10.396 21.604 12.2 22 Q10.396 22.396 10 24.2 Q9.604 22.396 7.8 22 Q9.604 21.604 10 19.8 Z" fill="#e0af68"/>
   <path d="M56 18 Q56.36 19.64 58 20 Q56.36 20.36 56 22 Q55.64 20.36 54 20 Q55.64 19.64 56 18 Z" fill="#e0af68"/>
