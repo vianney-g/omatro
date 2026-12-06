@@ -39,6 +39,62 @@ Rectangle {
   function percent(part, whole) {
     return whole ? Math.round(100 * part / whole) + (I18n.lang === "fr" ? "\u00a0%" : "%") : "–"
   }
+  // An example of each poker hand: its cards ("KH" for the king of hearts),
+  // then how many of the first ones make the hand (the rest are kickers).
+  readonly property var handExamples: ({
+    high_card: ["AS 9H 7D 4C 2S", 1],
+    pair: ["KH KS 9D 5C 2H", 2],
+    two_pair: ["JH JC 4S 4D 9H", 4],
+    three_of_a_kind: ["7S 7H 7D KC 3S", 3],
+    straight: ["9H 8C 7S 6D 5H", 5],
+    flush: ["KD 10D 8D 5D 2D", 5],
+    full_house: ["QS QH QC 6D 6S", 5],
+    four_of_a_kind: ["5H 5D 5C 5S JH", 4],
+    straight_flush: ["9S 8S 7S 6S 5S", 5],
+    five_of_a_kind: ["8H 8D 8C 8S 8D", 5],
+    majestic_monolith: ["QH QH QH 4H 4H", 5],
+    fork_bomb: ["7S 7S 7S 7S 7S", 5]
+  })
+  function handExample(id) {
+    var ex = handExamples[id]
+    if (!ex) return null
+    var suits = { H: "hearts", D: "diamonds", C: "clubs", S: "spades" }
+    var faces = { J: 11, Q: 12, K: 13, A: 14 }
+    return ex[0].split(" ").map(function(c, i) {
+      var r = c.slice(0, -1)
+      return { rank: faces[r] || Number(r), suit: suits[c.slice(-1)], scores: i < ex[1] }
+    })
+  }
+
+  // A small card: its rank over its suit, in the suit's colour.
+  component MiniCard: Rectangle {
+    property int rank: 14
+    property string suit: "spades"
+    height: Math.round(width * 1.4)
+    radius: Math.max(2, Math.round(Style.cornerRadius / 2))
+    color: Qt.tint(Colors.background, Util.alpha(Colors.foreground, 0.06))
+    border.width: Style.normalBorderWidth
+    border.color: Style.normalBorderColor
+    Column {
+      anchors.centerIn: parent
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: Labels.rank(rank)
+        color: Colors.suit(suit)
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
+        font.bold: true
+      }
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: Labels.suit(suit)
+        color: Colors.suit(suit)
+        font.family: Style.font.family
+        font.pixelSize: Style.font.body
+      }
+    }
+  }
+
   function deckName(deck) { return deck === null ? I18n.tr("Plain deck") : deck }
 
   MouseArea { anchors.fill: parent; onClicked: root.close() }
@@ -402,14 +458,35 @@ Rectangle {
         kind: "joker", id: e.id.slice(6), name: e.name, description: e.description || "",
         quip: e.quip || "", rarity: e.rarity, rarity_name: e.rarity_name,
         edition: null, stickers: [], bonus: null, current: null } : null
+      // Card modifiers found: an enhancement on a card (CardView), a seal's
+      // symbol (SealMark), an edition on the tile itself (EditionLayer).
+      readonly property string modifier: found && (family === "enhancement" || family === "seal"
+        || family === "edition") ? family : ""
+      // A poker hand found: an example of it in small cards.
+      readonly property var example: found && family === "hand" ? root.handExample(itemId) : null
       readonly property color tint: !e.rarity ? Colors.foreground
         : e.rarity === "extra" ? Colors.accent
         : e.rarity === "core" ? Colors.foreground : Colors.urgent
       radius: Style.cornerRadius
-      color: found ? Style.normalFill : "transparent"
+      // Opaque under an edition, whose shadow would show through.
+      color: !found ? "transparent"
+        : modifier === "edition" ? Qt.tint(Colors.background, Style.normalFill) : Style.normalFill
       border.width: Style.normalBorderWidth
-      border.color: e.state === "locked" ? Colors.urgent : Style.normalBorderColor
+      border.color: e.state === "locked" ? Colors.urgent
+        : modifier === "edition" ? Util.alpha(Colors.accent, 0.6) : Style.normalBorderColor
       opacity: found ? 1 : 0.7
+
+      // The edition, under the tile (its shadow) and inside it, under the text.
+      EditionLayer {
+        anchors.fill: parent
+        z: -1
+        behind: true
+        kind: tile.modifier === "edition" ? tile.itemId : ""
+      }
+      EditionLayer {
+        anchors.fill: parent
+        kind: tile.modifier === "edition" ? tile.itemId : ""
+      }
 
       Row {
         visible: parent.drawn || parent.pictured || parent.marked
@@ -473,9 +550,34 @@ Rectangle {
         }
       }
 
+      // Beside the text: an ace of spades with the enhancement, or the seal.
+      Item {
+        id: tileSide
+        visible: tile.modifier === "enhancement" || tile.modifier === "seal"
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: Style.spacing.sm }
+        width: visible ? Math.round(height / 1.4) : 0
+        CardView {
+          visible: tile.modifier === "enhancement"
+          anchors.centerIn: parent
+          width: parent.width
+          card: visible ? { rank: 14, suit: "spades", enhancement: tile.itemId } : null
+          interactive: false
+          showTip: false
+        }
+        SealMark {
+          visible: tile.modifier === "seal"
+          anchors.centerIn: parent
+          kind: visible ? tile.itemId : ""
+          pixelSize: Style.font.display
+        }
+      }
+
       Column {
         visible: parent.found && !parent.drawn && !parent.pictured && !parent.marked
-        anchors { fill: parent; margins: Style.spacing.lg }
+        anchors {
+          fill: parent; margins: Style.spacing.lg
+          leftMargin: tileSide.visible ? tileSide.width + Style.spacing.sm + Style.spacing.md : Style.spacing.lg
+        }
         spacing: Style.spacing.xs
         Text {
           width: parent.width
@@ -486,8 +588,24 @@ Rectangle {
           font.pixelSize: Style.font.body
           font.bold: true
         }
+        // A poker hand: five small cards, those that don't count dimmed.
+        Row {
+          visible: tile.example !== null
+          spacing: Style.space(3)
+          Repeater {
+            model: tile.example || []
+            MiniCard {
+              required property var modelData
+              width: Math.floor((tile.width - 2 * Style.spacing.lg - 4 * Style.space(3)) / 5)
+              rank: modelData.rank
+              suit: modelData.suit
+              opacity: modelData.scores ? 1 : 0.4
+            }
+          }
+        }
         Text {
           width: parent.width
+          visible: text !== ""
           wrapMode: Text.WordWrap
           maximumLineCount: 3
           elide: Text.ElideRight

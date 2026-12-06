@@ -13,6 +13,8 @@ Item {
   // The seal's id ("" for none).
   property string kind: ""
   property bool lively: true
+  // The symbol's size (a card's corner; larger in the collection).
+  property int pixelSize: Style.font.heading
   readonly property bool running: lively && visible && kind !== ""
 
   readonly property string symbol: kind === "gold_star" ? "★" : kind === "retry" ? "↻"
@@ -32,7 +34,7 @@ Item {
     text: root.symbol
     color: root.hue
     font.family: Style.font.family
-    font.pixelSize: Style.font.heading
+    font.pixelSize: root.pixelSize
     font.bold: true
     // The idle motion, and a whole turn more as it acts.
     property real idle: 0
@@ -81,7 +83,7 @@ Item {
       text: "✦"
       color: Qt.lighter(Colors.warm, 1.3)
       font.family: Style.font.family
-      font.pixelSize: Math.round(Style.font.caption * 0.7)
+      font.pixelSize: Math.round(Style.font.caption * 0.7 * root.pixelSize / Style.font.heading)
       opacity: 0
       scale: 0.5
       SequentialAnimation {
@@ -109,7 +111,7 @@ Item {
     text: "_"
     color: root.hue
     font.family: Style.font.family
-    font.pixelSize: Style.font.body
+    font.pixelSize: Math.round(Style.font.body * root.pixelSize / Style.font.heading)
     font.bold: true
     SequentialAnimation on opacity {
       running: root.running && root.kind === "shell_history"
