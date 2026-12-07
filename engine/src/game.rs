@@ -746,7 +746,7 @@ pub enum Event {
 
 /// The whole game, saved as it is (`Session` writes it after each command):
 /// fields added later need `#[serde(default)]` for older saves to load.
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Game {
     seed: u64,
     deck_rng: Rng,
@@ -1103,6 +1103,17 @@ impl Game {
     /// The jokers held now.
     pub fn joker_list(&self) -> Vec<Joker> {
         self.jokers.iter().map(|j| j.joker).collect()
+    }
+
+    /// The jokers held, with what they gained so far.
+    pub fn owned_jokers(&self) -> &[OwnedJoker] {
+        &self.jokers
+    }
+
+    /// Puts `jokers` in place of those held, slots or not: for simulations
+    /// on a copy of the game (the bot weighs jokers so), never in play.
+    pub fn replace_jokers(&mut self, jokers: Vec<OwnedJoker>) {
+        self.jokers = jokers;
     }
 
     /// The boss whose blind ended the game, if one did.

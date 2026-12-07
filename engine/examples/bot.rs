@@ -14,13 +14,15 @@
 //! `--stake daily_commute` plays every game at that level (else the levels
 //! take turns, 16 seeds each).
 
+use omatro_engine::card::Card;
 use omatro_engine::consumable::Theme;
-use omatro_engine::game::{Cheat, Game};
-use omatro_engine::joker::Joker;
+use omatro_engine::game::Game;
+use omatro_engine::joker::{Joker, OwnedJoker, Targets};
 use omatro_engine::modifier::Edition;
 use omatro_engine::protocol::Session;
 use omatro_engine::rng::Rng;
 use serde_json::{Value, json};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::Mutex;
@@ -44,6 +46,16 @@ const BENCH_PLAYS: usize = 4;
 const GAIN_FREE: f64 = 0.02;
 const GAIN_SWAP: f64 = 0.15;
 const GAIN_SPLURGE: f64 = 0.3;
+/// Passes over the bench when weighing jokers: the first lets them grow,
+/// the last is measured.
+const PASSES: usize = 2;
+/// Hands in a usual blind, and what else happens in one, for the jokers
+/// that grow with it: discards (of 4 cards each) and shop rerolls.
+const BLIND_HANDS: usize = 3;
+const BLIND_DISCARDS: usize = 2;
+const BLIND_REROLLS: usize = 1;
+/// Share of the score a dollar earned each blind is worth.
+const DOLLAR: f64 = 0.02;
 
 /// What became of one game.
 #[derive(Default)]
@@ -68,6 +80,17 @@ struct Outcome {
     achievements: Vec<String>,
 }
 
+/// A hand the bot played, to try other jokers on.
+struct Bench {
+    /// The game just before the hand.
+    game: Game,
+    /// The best selections, best first.
+    plays: Vec<Vec<usize>>,
+    /// The deck and what the jokers aim at, for a usual blind's discards.
+    deck: Vec<Card>,
+    targets: Targets,
+}
+
 struct Bot {
     session: Session,
     rng: Rng,
@@ -76,11 +99,13 @@ struct Bot {
     chaos: bool,
     /// `--save`: the save file of this game.
     save: Option<std::path::PathBuf>,
-    /// Share of the hand's score each joker brought, last weighed (by id).
+    /// What each joker brings, last weighed at the shop (by id): see `gain`.
     worth: BTreeMap<String, f64>,
-    /// Recent hands (the game just before each, as JSON) and their best
-    /// selections, to try the jokers on offer on.
-    bench: Vec<(String, Vec<Vec<usize>>)>,
+    /// Recent hands, to try the jokers on offer and their order on.
+    bench: Vec<Bench>,
+    /// Bench yields already measured, by lineup (as JSON), until the bench
+    /// changes.
+    yields: RefCell<BTreeMap<String, (f64, f64)>>,
     out: Outcome,
 }
 
@@ -354,9 +379,8 @@ impl Bot {
     /// levels, modifiers and the boss included. The copy draws the same
     /// chances the real play will, a foresight a player doesn't have; it only
     /// tells hands apart, face-down cards stay out (the preview refuses them).
-    fn simulate(snapshot: &str, cards: &[usize]) -> Option<f64> {
-        let mut game: Game = serde_json::from_str(snapshot).ok()?;
-        game.play(cards).ok().map(|b| b.total)
+    fn simulate(game: &Game, cards: &[usize]) -> Option<f64> {
+        game.clone().play(cards).ok().map(|b| b.total)
     }
 
     /// The best selection: the hands with the best rough estimate (hand base,
@@ -398,17 +422,23 @@ impl Bot {
         }
         candidates.sort_by(|a, b| b.2.total_cmp(&a.2));
         candidates.truncate(SIMULATED);
-        let snapshot = self
-            .session
-            .game()
-            .and_then(|g| serde_json::to_string(g).ok());
-        if let Some(snapshot) = snapshot {
+        if let Some(game) = self.session.game().cloned() {
             for c in &mut candidates {
-                c.2 = Self::simulate(&snapshot, &c.0).unwrap_or(0.0);
+                c.2 = Self::simulate(&game, &c.0).unwrap_or(0.0);
             }
             candidates.sort_by(|a, b| b.2.total_cmp(&a.2));
-            let plays = candidates.iter().take(BENCH_PLAYS).map(|c| c.0.clone());
-            self.bench.push((snapshot, plays.collect()));
+            let value = serde_json::to_value(&game).unwrap_or_default();
+            self.bench.push(Bench {
+                plays: candidates
+                    .iter()
+                    .take(BENCH_PLAYS)
+                    .map(|c| c.0.clone())
+                    .collect(),
+                deck: serde_json::from_value(value["deck"].clone()).unwrap_or_default(),
+                targets: serde_json::from_value(value["targets"].clone()).unwrap_or_default(),
+                game,
+            });
+            self.yields.borrow_mut().clear();
             if self.bench.len() > BENCH {
                 self.bench.remove(0);
             }
@@ -464,81 +494,149 @@ impl Bot {
         (5 * self.state["ante"].as_i64().unwrap_or(1)).min(25)
     }
 
-    /// Measures what each joker brings to `cards`' score: the share of
-    /// `total` lost once the joker is sold, on a copy of the game.
-    fn weigh_jokers(&mut self, cards: &[usize], total: f64) {
-        let Some(snapshot) = self
-            .session
+    /// The jokers held now.
+    fn lineup(&self) -> Vec<OwnedJoker> {
+        self.session
             .game()
-            .and_then(|g| serde_json::to_string(g).ok())
-        else {
-            return;
-        };
-        let jokers = self.state["jokers"].as_array().cloned().unwrap_or_default();
-        for (i, joker) in jokers.iter().enumerate() {
-            let Some(id) = joker["id"].as_str() else {
-                continue;
-            };
-            let Ok(mut game) = serde_json::from_str::<Game>(&snapshot) else {
-                return;
-            };
-            if game.sell(i).is_err() {
-                continue;
+            .map(|g| g.owned_jokers().to_vec())
+            .unwrap_or_default()
+    }
+
+    /// What a lineup of jokers scores and earns on the bench: its hands
+    /// are played in turn, each with the lineup in place of its own jokers,
+    /// which grow from hand to hand, and with a usual blind's discards and
+    /// rerolls every few hands; `PASSES` times over, the last pass measured
+    /// (the others play only each hand's best selection). Returns the score
+    /// and the money earned (the blind's reward included, when a hand wins
+    /// it).
+    fn bench_yield(&self, mut lineup: Vec<OwnedJoker>) -> (f64, f64) {
+        let key = serde_json::to_string(&lineup).unwrap_or_default();
+        if let Some(&known) = self.yields.borrow().get(&key) {
+            return known;
+        }
+        let (mut score, mut money) = (0.0, 0.0);
+        let mut hands = 0;
+        for pass in 0..PASSES {
+            let measured = pass + 1 == PASSES;
+            for bench in &self.bench {
+                let plays = &bench.plays;
+                let mut game = bench.game.clone();
+                game.replace_jokers(lineup.clone());
+                let tried = if measured { plays.len() } else { 1 };
+                let mut best: Option<(f64, i64, Game)> = None;
+                for cards in plays.iter().take(tried) {
+                    let mut game = game.clone();
+                    let before = game.money();
+                    let Ok(breakdown) = game.play(cards) else {
+                        continue;
+                    };
+                    // Refused when the blind goes on: nothing to cash out.
+                    let _ = game.cash_out();
+                    if best.as_ref().is_none_or(|b| breakdown.total > b.0) {
+                        best = Some((breakdown.total, game.money() - before, game));
+                    }
+                }
+                let Some((total, earned, game)) = best else {
+                    continue;
+                };
+                if measured {
+                    score += total;
+                    money += earned as f64;
+                }
+                lineup = game.owned_jokers().to_vec();
+                hands += 1;
+                if hands % BLIND_HANDS == 0 {
+                    Self::usual_blind(&mut lineup, bench);
+                }
             }
-            let without = game.play(cards).map_or(0.0, |b| b.total);
-            let worth = ((total - without) / total.max(1.0)).max(0.0);
-            self.worth.insert(id.to_string(), worth);
+        }
+        self.yields.borrow_mut().insert(key, (score, money));
+        (score, money)
+    }
+
+    /// What a usual blind does to the jokers besides its hands: discards
+    /// (of cards from the bench hand's deck) and shop rerolls.
+    fn usual_blind(lineup: &mut Vec<OwnedJoker>, bench: &Bench) {
+        let (deck, targets) = (&bench.deck, &bench.targets);
+        lineup.retain_mut(|joker| {
+            let mut kept = true;
+            for d in 0..BLIND_DISCARDS {
+                let cards: Vec<Card> = deck.iter().skip(4 * d).take(4).copied().collect();
+                joker.on_discard();
+                kept &= joker.on_cards_discarded(&cards, targets);
+            }
+            for _ in 0..BLIND_REROLLS {
+                joker.on_reroll();
+            }
+            kept
+        });
+    }
+
+    /// What `with` brings over `without` (bench yields): its share of the
+    /// score, plus the money it earns each blind at `DOLLAR` a dollar.
+    fn gain(&self, with: (f64, f64), without: (f64, f64)) -> f64 {
+        if with.0 <= 0.0 {
+            return 0.0;
+        }
+        let per_blind = BLIND_HANDS as f64 / self.bench.len().max(1) as f64;
+        (with.0 - without.0) / with.0 + DOLLAR * (with.1 - without.1) * per_blind
+    }
+
+    /// Weighs each joker held: what the lineup loses without it.
+    fn weigh_jokers(&mut self) {
+        let lineup = self.lineup();
+        let all = self.bench_yield(lineup.clone());
+        for i in 0..lineup.len() {
+            let mut without = lineup.clone();
+            let joker = without.remove(i);
+            let worth = self.gain(all, self.bench_yield(without));
+            if let Ok(Value::String(id)) = serde_json::to_value(joker.joker) {
+                self.worth.insert(id, worth);
+            }
         }
     }
 
-    /// The best score among a bench hand's selections, on copies of the
-    /// game `snapshot`.
-    fn best_of(snapshot: &str, plays: &[Vec<usize>]) -> f64 {
-        plays
-            .iter()
-            .filter_map(|cards| Self::simulate(snapshot, cards))
-            .fold(0.0, f64::max)
-    }
-
-    /// What a joker on offer would add to the recent hands' scores, as a
-    /// share of the score with it: the hands played again on copies of the
-    /// game, with the joker (in place of the joker `instead`, sold first,
-    /// when that copy has it).
-    fn gain_of(&self, offer: &Value, instead: Option<&str>) -> f64 {
+    /// What a joker on offer would bring (see `gain`), in place of the
+    /// joker at `instead` when there is no room; `base`: the bench yield of
+    /// the jokers held.
+    fn gain_of(&self, offer: &Value, instead: Option<usize>, base: (f64, f64)) -> f64 {
         let Ok(joker) = serde_json::from_value::<Joker>(offer["id"].clone()) else {
             return 0.0;
         };
         let edition = serde_json::from_value::<Edition>(offer["edition"]["id"].clone()).ok();
-        let (mut with, mut without) = (0.0, 0.0);
-        for (snapshot, plays) in &self.bench {
-            let Ok(mut other) = serde_json::from_str::<Game>(snapshot) else {
-                continue;
-            };
-            let sold = instead.and_then(|id| {
-                let id: Joker = serde_json::from_value(json!(id)).ok()?;
-                other.joker_list().iter().position(|&j| j == id)
-            });
-            if sold.is_some_and(|i| other.sell(i).is_err()) {
-                continue;
-            }
-            let cheat = Cheat {
-                jokers: vec![joker],
-                edition,
-                ..Cheat::default()
-            };
-            if other.cheat(cheat).is_err() {
-                continue;
-            }
-            let Ok(other) = serde_json::to_string(&other) else {
-                continue;
-            };
-            without += Self::best_of(snapshot, plays);
-            with += Self::best_of(&other, plays);
+        let mut lineup = self.lineup();
+        if let Some(i) = instead.filter(|&i| i < lineup.len()) {
+            lineup.remove(i);
         }
-        if with <= 0.0 {
-            return 0.0;
+        lineup.push(OwnedJoker::new(joker, edition));
+        let with = self.bench_yield(lineup);
+        self.gain(with, base)
+    }
+
+    /// Puts the jokers in the order that scores most on the bench (mult
+    /// before ×mult, the right neighbours for Fork…), swapping neighbours
+    /// while that helps.
+    fn order_jokers(&mut self) {
+        let mut lineup = self.lineup();
+        if lineup.len() < 2 || self.bench.is_empty() {
+            return;
         }
-        (with - without) / with
+        let mut best = self.bench_yield(lineup.clone()).0;
+        for _ in 0..lineup.len() {
+            let mut better = false;
+            for i in 0..lineup.len() - 1 {
+                let mut swapped = lineup.clone();
+                swapped.swap(i, i + 1);
+                let score = self.bench_yield(swapped.clone()).0;
+                if score > best * 1.001 {
+                    self.send(json!({"cmd": "move_joker", "from": i, "to": i + 1}));
+                    (lineup, best, better) = (swapped, score, true);
+                }
+            }
+            if !better {
+                break;
+            }
+        }
     }
 
     /// The joker that last brought the least, among those whose sale makes
@@ -712,9 +810,6 @@ impl Bot {
             self.send(json!({"cmd": "play", "cards": cards}));
             return;
         };
-        if estimate > 0.0 {
-            self.weigh_jokers(&cards, estimate);
-        }
         let target = self.state["target"].as_f64().unwrap_or(f64::INFINITY);
         let score = self.state["score"].as_f64().unwrap_or(0.0);
         let hands = self.state["hands_left"].as_f64().unwrap_or(1.0).max(1.0);
@@ -743,13 +838,19 @@ impl Bot {
             // to the recent hands, with room for it.
             let mains = self.main_hands();
             let room = self.len("jokers") < self.state["max_jokers"].as_u64().unwrap_or(0) as usize;
+            let jokers = choices.iter().any(|c| c["kind"] == "joker");
+            let base = if jokers && room {
+                self.bench_yield(self.lineup())
+            } else {
+                (0.0, 0.0)
+            };
             let rank: Vec<f64> = choices
                 .iter()
                 .map(|item| {
                     if Self::theme_hand(item).is_some_and(|h| mains.contains(&h)) {
                         2.0
                     } else if item["kind"] == "joker" && room {
-                        1.0 + self.gain_of(item, None)
+                        1.0 + self.gain_of(item, None, base)
                     } else {
                         0.0
                     }
@@ -796,6 +897,7 @@ impl Bot {
             }
         }
         self.use_consumables();
+        self.weigh_jokers();
         // What the bot won't use makes room in the clipboard.
         for index in (0..self.len("consumables")).rev() {
             if self.unwanted(&self.state["consumables"][index]) {
@@ -815,6 +917,7 @@ impl Bot {
             let reserve = self.reserve();
             let spare = |o: &Value| self.money() - o["price"].as_i64().unwrap_or(0) >= reserve;
             let weakest = self.weakest_joker();
+            let base = self.bench_yield(self.lineup());
             let joker = offers
                 .iter()
                 .enumerate()
@@ -824,8 +927,7 @@ impl Bot {
                 .filter_map(|(i, o)| {
                     let room = jokers < slots || o["edition"]["id"] == "transparent";
                     let instead = if room { None } else { Some(weakest?.0) };
-                    let id = instead.and_then(|i| self.state["jokers"][i]["id"].as_str());
-                    let gain = self.gain_of(o, id);
+                    let gain = self.gain_of(o, instead, base);
                     let enough = if spare(o) {
                         // A joker that scores nothing yet (money, rules) still
                         // fills a free slot when money is no object.
@@ -916,9 +1018,7 @@ impl Bot {
                 self.open_pack();
             }
         }
-        if self.len("jokers") > 1 && self.rng.chance(4) {
-            self.send(json!({"cmd": "move_joker", "from": 0, "to": 1}));
-        }
+        self.order_jokers();
         self.send(json!({"cmd": "next_blind"}));
     }
 
@@ -1006,6 +1106,7 @@ fn run_game(seed: u64, deck: Option<String>, endless: bool, chaos: bool, save: b
             state: Value::Null,
             worth: BTreeMap::new(),
             bench: Vec::new(),
+            yields: RefCell::new(BTreeMap::new()),
             endless,
             chaos,
             out: Outcome {
