@@ -10,7 +10,9 @@
 //! each command and, every 25 commands, resumes it in a new session, which
 //! must find the very same state; `--lang fr` plays in French and lists the
 //! texts the catalog doesn't translate; `--profile` gives each game a new
-//! profile: hidden items must stay out, and the achievements done are listed.
+//! profile: hidden items must stay out, and the achievements done are listed;
+//! `--stake daily_commute` plays every game at that level (else the levels
+//! take turns, 16 seeds each).
 
 use omatro_engine::consumable::Theme;
 use omatro_engine::game::{Cheat, Game};
@@ -90,6 +92,9 @@ static LANG: Mutex<String> = Mutex::new(String::new());
 
 /// `--profile`: each game has a profile of its own.
 static PROFILE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// `--stake`: the level every game is played at.
+static STAKE: Mutex<Option<omatro_engine::stake::Stake>> = Mutex::new(None);
 
 fn with_profile() -> bool {
     PROFILE.load(std::sync::atomic::Ordering::Relaxed)
@@ -921,7 +926,10 @@ impl Bot {
         let seed = self.out.seed;
         // Every level in turn; a new profile only opens the first.
         let stakes = omatro_engine::stake::Stake::ALL;
-        let stake = if with_profile() {
+        let chosen = STAKE.lock().ok().and_then(|s| *s);
+        let stake = if let Some(stake) = chosen {
+            stake
+        } else if with_profile() {
             stakes[0]
         } else {
             stakes[(seed as usize / 16) % stakes.len()]
@@ -1041,6 +1049,28 @@ fn main() {
     }
     if args.iter().any(|a| a == "--profile") {
         PROFILE.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    if let Some(id) = args
+        .iter()
+        .position(|a| a == "--stake")
+        .and_then(|i| args.get(i + 1))
+    {
+        match serde_json::from_value(json!(id)) {
+            Ok(stake) => {
+                if let Ok(mut s) = STAKE.lock() {
+                    *s = Some(stake);
+                }
+            }
+            Err(_) => {
+                let ids: Vec<String> = omatro_engine::stake::Stake::ALL
+                    .iter()
+                    .filter_map(|s| serde_json::to_value(s).ok())
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect();
+                eprintln!("unknown level {id:?}, one of: {}", ids.join(", "));
+                std::process::exit(2);
+            }
+        }
     }
     if args.iter().any(|a| a == "--trace") {
         TRACE.store(true, std::sync::atomic::Ordering::Relaxed);

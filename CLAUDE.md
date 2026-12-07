@@ -176,7 +176,8 @@ than push the play area out.
 
 `engine/examples/bot.rs` plays whole games through `Session::handle` on many seeds
 (`[games] [first seed]`, `--endless`, `--chaos` for debug money, jokers and
-consumables, `--trace` to follow one seed on stderr). It reports panics, stuck games,
+consumables, `--stake <id>` to play every game at one level, `--trace` to follow one
+seed on stderr). It reports panics, stuck games,
 broken invariants (`Bot::check`: add new ones there) and refused commands, then wins
 per deck, joker and boss. Run it in both modes after changing rules: every problem
 it lists is a bug, in the engine or in the bot.
