@@ -1116,6 +1116,12 @@ impl Game {
         self.jokers = jokers;
     }
 
+    /// Puts `cards` in hand in place of the cards held: for simulations on
+    /// a copy of the game (the bot weighs its discards so), never in play.
+    pub fn replace_hand(&mut self, cards: Vec<Card>) {
+        self.hand = cards;
+    }
+
     /// The boss whose blind ended the game, if one did.
     pub fn lost_to(&self) -> Option<Boss> {
         (self.phase == Phase::Lost && self.blind == BlindKind::Boss).then_some(self.boss)

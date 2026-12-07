@@ -14,9 +14,10 @@
 //! `--stake daily_commute` plays every game at that level (else the levels
 //! take turns, 16 seeds each).
 
-use omatro_engine::card::Card;
+use omatro_engine::card::{Card, Suit};
 use omatro_engine::consumable::Theme;
 use omatro_engine::game::Game;
+use omatro_engine::hand::{HandKind, evaluate};
 use omatro_engine::joker::{Joker, OwnedJoker, Targets};
 use omatro_engine::modifier::Edition;
 use omatro_engine::protocol::Session;
@@ -56,6 +57,8 @@ const BLIND_DISCARDS: usize = 2;
 const BLIND_REROLLS: usize = 1;
 /// Share of the score a dollar earned each blind is worth.
 const DOLLAR: f64 = 0.02;
+/// Hands drawn from the draw pile to weigh what to keep when discarding.
+const DRAWS: usize = 24;
 
 /// What became of one game.
 #[derive(Default)]
@@ -94,6 +97,8 @@ struct Bench {
 struct Bot {
     session: Session,
     rng: Rng,
+    /// The draws a discard is weighed on, apart so they change no other choice.
+    draws: Rng,
     state: Value,
     endless: bool,
     chaos: bool,
@@ -444,6 +449,141 @@ impl Bot {
             }
         }
         candidates.into_iter().next()
+    }
+
+    /// The hand types' chips and mult at their level, from the state.
+    fn levels(&self) -> BTreeMap<HandKind, (f64, f64)> {
+        self.state["hands"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|h| {
+                let kind = serde_json::from_value(h["kind"].clone()).ok()?;
+                Some((kind, (h["chips"].as_f64()?, h["mult"].as_f64()?)))
+            })
+            .collect()
+    }
+
+    /// What the best play of `cards` would score, held in hand on a copy of
+    /// `game`: for each hand type the cards make, its best five (or all the
+    /// cards, when fewer) by level and chips, scored for real.
+    fn hand_score(game: &Game, cards: &[Card], levels: &BTreeMap<HandKind, (f64, f64)>) -> f64 {
+        let n = cards.len().min(16);
+        let size = n.min(5) as u32;
+        let mut best: BTreeMap<HandKind, (f64, Vec<usize>)> = BTreeMap::new();
+        for mask in 1u32..(1 << n) {
+            if mask.count_ones() != size {
+                continue;
+            }
+            let picked: Vec<usize> = (0..n).filter(|i| mask & (1 << i) != 0).collect();
+            let pick: Vec<Card> = picked.iter().map(|&i| cards[i]).collect();
+            let hand = evaluate(&pick);
+            let (chips, mult) = levels.get(&hand.kind).copied().unwrap_or((0.0, 1.0));
+            let chips = chips
+                + hand
+                    .scoring
+                    .iter()
+                    .map(|&i| pick[i].chips() as f64)
+                    .sum::<f64>();
+            let base = chips * mult;
+            if best.get(&hand.kind).is_none_or(|b| base > b.0) {
+                best.insert(hand.kind, (base, picked));
+            }
+        }
+        best.into_values()
+            .filter_map(|(_, picked)| {
+                let mut game = game.clone();
+                game.replace_hand(cards.to_vec());
+                game.play(&picked).ok().map(|b| b.total)
+            })
+            .fold(0.0, f64::max)
+    }
+
+    /// What to keep for a discard, tried in turn: the best play's scoring
+    /// cards, each suit with three cards or more, the longest run towards a
+    /// straight, the ranks held twice or more (with the scoring cards too).
+    fn keep_options(hand: &[Card], scoring: &[usize]) -> Vec<Vec<usize>> {
+        let n = hand.len();
+        let mut options = vec![scoring.to_vec()];
+        for suit in [Suit::Hearts, Suit::Diamonds, Suit::Clubs, Suit::Spades] {
+            let cards: Vec<usize> = (0..n).filter(|&i| hand[i].is_suit(suit)).collect();
+            if cards.len() >= 3 {
+                options.push(cards);
+            }
+        }
+        // An ace also ends a straight from 1.
+        let has = |i: usize, r: u8| {
+            hand[i].has_rank() && (hand[i].rank == r || (r == 1 && hand[i].rank == 14))
+        };
+        let run = (1..=10u8)
+            .map(|low| {
+                (low..low + 5)
+                    .filter_map(|r| (0..n).find(|&i| has(i, r)))
+                    .collect::<Vec<usize>>()
+            })
+            .max_by_key(Vec::len)
+            .unwrap_or_default();
+        if run.len() >= 3 {
+            options.push(run);
+        }
+        let same = |i: usize, j: usize| hand[j].has_rank() && hand[j].rank == hand[i].rank;
+        let twice: Vec<usize> = (0..n)
+            .filter(|&i| hand[i].has_rank() && (0..n).filter(|&j| same(i, j)).count() >= 2)
+            .collect();
+        if !twice.is_empty() {
+            let mut with_scoring = twice.clone();
+            with_scoring.extend(scoring.iter().filter(|i| !twice.contains(i)));
+            options.push(twice);
+            options.push(with_scoring);
+        }
+        let mut seen = HashSet::new();
+        options.retain(|o| {
+            let mut key = o.clone();
+            key.sort();
+            seen.insert(key)
+        });
+        options
+    }
+
+    /// The discard that promises most, and what it promises: the score of
+    /// the best play after it, averaged over hands drawn from the draw pile
+    /// (whose order the bot doesn't know). None when the hand can't be read
+    /// (face down) or The Clippy forces a card.
+    fn discard_plan(&mut self, scoring: &[usize]) -> Option<(Vec<usize>, f64)> {
+        if self.state["forced"].is_u64() {
+            return None;
+        }
+        let game = self.session.game()?.clone();
+        let hand: Vec<Card> = serde_json::from_value(self.state["hand"].clone()).ok()?;
+        let pile: Vec<Card> = serde_json::from_value(self.state["remaining"].clone()).ok()?;
+        let levels = self.levels();
+        let mut best: Option<(Vec<usize>, f64)> = None;
+        for keep in Self::keep_options(&hand, scoring) {
+            let mut spare: Vec<usize> = (0..hand.len()).filter(|i| !keep.contains(i)).collect();
+            // At most five: the others with the most chips stay.
+            spare.sort_by_key(|&i| hand[i].chips());
+            spare.truncate(5);
+            if spare.is_empty() || pile.len() < spare.len() {
+                continue;
+            }
+            let kept: Vec<Card> = (0..hand.len())
+                .filter(|i| !spare.contains(i))
+                .map(|i| hand[i])
+                .collect();
+            let mut total = 0.0;
+            for _ in 0..DRAWS {
+                let mut drawn = pile.clone();
+                self.draws.shuffle(&mut drawn);
+                let mut next = kept.clone();
+                next.extend(drawn.into_iter().take(spare.len()));
+                total += Self::hand_score(&game, &next, &levels);
+            }
+            let promise = total / DRAWS as f64;
+            if best.as_ref().is_none_or(|b| promise > b.1) {
+                best = Some((spare, promise));
+            }
+        }
+        best
     }
 
     /// Hand cards to discard: all but a draw, the cards worth keeping: four
@@ -815,6 +955,16 @@ impl Bot {
         let hands = self.state["hands_left"].as_f64().unwrap_or(1.0).max(1.0);
         let discards = self.state["discards_left"].as_u64().unwrap_or(0);
         if discards > 0 && estimate < (target - score) / hands {
+            // Discard when the draws promise more than the play at hand.
+            if let Some((spare, promise)) = self.discard_plan(&scoring) {
+                let command = if promise > estimate {
+                    json!({"cmd": "discard", "cards": spare})
+                } else {
+                    json!({"cmd": "play", "cards": cards})
+                };
+                self.send(command);
+                return;
+            }
             let spare = self.discard_choice(&scoring);
             if !spare.is_empty() {
                 self.send(json!({"cmd": "discard", "cards": spare}));
@@ -1103,6 +1253,7 @@ fn run_game(seed: u64, deck: Option<String>, endless: bool, chaos: bool, save: b
             session: new_session(chaos, &save),
             save: save.clone(),
             rng: Rng::stream(seed, "bot"),
+            draws: Rng::stream(seed, "bot draws"),
             state: Value::Null,
             worth: BTreeMap::new(),
             bench: Vec::new(),
