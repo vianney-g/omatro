@@ -39,8 +39,24 @@
   <url type="vcs-browser">https://github.com/vianney-g/omatro</url>
   <screenshots>
     <screenshot type="default">
-      <caption>The first blind, with jokers and a pair of tens selected</caption>
+      <caption>A hand scoring, enhanced cards and jokers adding up</caption>
       <image>https://raw.githubusercontent.com/vianney-g/omatro/master/docs/screenshot.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choosing the next blind, with the boss ahead</caption>
+      <image>https://raw.githubusercontent.com/vianney-g/omatro/master/docs/screenshots/blinds.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The shop: jokers, a pull request and packages</caption>
+      <image>https://raw.githubusercontent.com/vianney-g/omatro/master/docs/screenshots/shop.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Opening a package of jokers</caption>
+      <image>https://raw.githubusercontent.com/vianney-g/omatro/master/docs/screenshots/pack.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The collection, filled from game to game</caption>
+      <image>https://raw.githubusercontent.com/vianney-g/omatro/master/docs/screenshots/collection.png</image>
     </screenshot>
   </screenshots>
   <categories>

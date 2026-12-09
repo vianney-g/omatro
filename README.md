@@ -3,7 +3,7 @@
 A Balatro-like card game for Omarchy: play poker hands to beat blinds, while jokers
 multiply the score (chips × mult).
 
-![A game of omatro: the first blind, five drawn jokers, a pair of tens and an ace selected](docs/screenshot.png)
+![A game of omatro: four enhanced cards scoring, the score on fire, five drawn jokers](docs/screenshot.png)
 
 A standalone Qt Quick application, like omawrite or omacut, but written in Rust
 (Qt binding with [cxx-qt](https://github.com/KDAB/cxx-qt)):
@@ -21,7 +21,7 @@ A standalone Qt Quick application, like omawrite or omacut, but written in Rust
   blindness.
 - `pkgbuild/`: launcher entry and icon.
 
-![The game following the Omarchy theme as it changes, through ten themes](docs/themes.gif)
+![The game following the Omarchy theme as it changes, through eleven themes](docs/themes.gif)
 
 A personal project, unaffiliated with Balatro: the mechanics are borrowed, but not the
 name, the artwork, the text or the code. The content is themed around Omarchy, Arch and
