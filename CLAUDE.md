@@ -28,6 +28,7 @@ cargo test -p omatro-engine        # engine tests only (no Qt build needed)
 cargo test -p omatro-engine hand:: # one module, or a specific test name
 make run                           # release build, then runs target/release/omatro
 make install                       # installs into ~/.local (binary, .desktop, icon)
+make flatpak                       # builds and installs the Flatpak for the user
 make bot ARGS="2000 1 --chaos"     # bot games: crashes, stuck games, invariants, stats
 cargo run -p omatro-engine         # engine alone: JSON commands on stdin, one per line
 ```
@@ -38,6 +39,10 @@ To poke at the engine by hand:
 Releases: bump `version` in `app/Cargo.toml` and `engine/Cargo.toml`, then push a
 `v<version>` tag; `.github/workflows/release.yml` builds on Arch Linux, runs the tests
 and publishes the archive (binary, launcher entry, icon) with its checksum.
+
+The Flatpak (`flatpak/`, KDE runtime, for distributions other than Arch) builds
+offline: after any change to `Cargo.lock`, regenerate `flatpak/cargo-sources.json`
+(see `flatpak/README.md`).
 
 ## Architecture
 

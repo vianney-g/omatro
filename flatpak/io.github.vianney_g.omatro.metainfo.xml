@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.vianney_g.omatro</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>omatro</name>
+  <summary>Poker hands, jokers and blinds, in your theme colors</summary>
+  <developer id="io.github.vianney_g">
+    <name>Vianney Gremmel</name>
+  </developer>
+  <description>
+    <p>
+      A roguelike card game: play poker hands to beat blinds, while jokers
+      multiply the score (chips × mult). Between blinds, the shop sells jokers,
+      themes that level up your hands, commands that change your cards, and
+      packs.
+    </p>
+    <p>
+      The content is themed around Omarchy, Arch Linux and Hyprland, with
+      affectionate jokes about their world. On Omarchy, the game wears the
+      active theme; elsewhere, it comes with seven themes of its own, one of
+      them made for colorblind players.
+    </p>
+    <ul>
+      <li>About 160 jokers, 28 bosses, 16 decks and 8 difficulty levels</li>
+      <li>A collection and achievements that carry over from game to game</li>
+      <li>A guided first game</li>
+      <li>In English and French</li>
+    </ul>
+    <p>
+      A personal project, unaffiliated with Balatro, Omarchy, Arch Linux or
+      Hyprland.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.vianney_g.omatro.desktop</launchable>
+  <icon type="stock">io.github.vianney_g.omatro</icon>
+  <url type="homepage">https://github.com/vianney-g/omatro</url>
+  <url type="bugtracker">https://github.com/vianney-g/omatro/issues</url>
+  <url type="vcs-browser">https://github.com/vianney-g/omatro</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The first blind, with jokers and a pair of tens selected</caption>
+      <image>https://raw.githubusercontent.com/vianney-g/omatro/master/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Game</category>
+    <category>CardGame</category>
+  </categories>
+  <keywords>
+    <keyword>cards</keyword>
+    <keyword>poker</keyword>
+    <keyword>jokers</keyword>
+    <keyword>roguelike</keyword>
+  </keywords>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.11.0" date="2026-12-03" />
+  </releases>
+</component>

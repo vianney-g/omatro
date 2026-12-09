@@ -1,0 +1,44 @@
+# Flatpak build of omatro, on the KDE runtime (Qt 6, Qt Multimedia with
+# ffmpeg). Builds offline: cargo-sources.json lists the crates of
+# Cargo.lock, made with flatpak-cargo-generator (see flatpak/README.md).
+id: io.github.vianney_g.omatro
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: omatro
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=pulseaudio
+  # The Omarchy theme, when there is one: its colours, wallpaper and corners.
+  - --filesystem=xdg-config/omarchy:ro
+  - --filesystem=~/.local/state/omarchy:ro
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/omatro/cargo
+    CARGO_NET_OFFLINE: 'true'
+modules:
+  - name: omatro
+    buildsystem: simple
+    build-commands:
+      - cargo build --release --locked --offline -p omatro
+      - install -Dm755 target/release/omatro /app/bin/omatro
+      - install -Dm644 pkgbuild/omatro.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      - desktop-file-edit --set-icon=${FLATPAK_ID} --set-key=StartupWMClass --set-value=${FLATPAK_ID}
+        /app/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 pkgbuild/omatro.svg /app/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
+      - install -Dm644 flatpak/${FLATPAK_ID}.metainfo.xml /app/share/metainfo/${FLATPAK_ID}.metainfo.xml
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - target
+          - .flatpak-builder
+          - flatpak/build
+          - flatpak/repo
+      - cargo-sources.json

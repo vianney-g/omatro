@@ -7,8 +7,10 @@ use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
 
 fn main() {
     let mut app = QGuiApplication::new();
-    // Ties the window to omatro.desktop (Wayland app_id, icon).
-    QGuiApplication::set_desktop_file_name(&QString::from("omatro"));
+    // Ties the window to its launcher entry (Wayland app_id, icon):
+    // omatro.desktop, or the Flatpak's, named after its id.
+    let desktop = std::env::var("FLATPAK_ID").unwrap_or_else(|_| "omatro".to_string());
+    QGuiApplication::set_desktop_file_name(&QString::from(desktop.as_str()));
     // Settings (the last deck chosen) need an application identity: they are
     // kept in ~/.config/omatro/omatro.conf.
     if let Some(mut app) = app.as_mut() {

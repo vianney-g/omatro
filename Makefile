@@ -1,7 +1,7 @@
 PREFIX ?= $(HOME)/.local
 OLD_PLUGIN := $(HOME)/.config/omarchy/plugins/io.github.vianney-g.omatro
 
-.PHONY: test docs bot build run install uninstall
+.PHONY: test docs bot build run install uninstall flatpak
 
 test:
 	cargo test --workspace
@@ -31,3 +31,7 @@ install: build
 uninstall:
 	rm -f $(PREFIX)/bin/omatro $(PREFIX)/share/applications/omatro.desktop \
 	  $(PREFIX)/share/icons/hicolor/scalable/apps/omatro.svg
+
+# Builds the Flatpak and installs it for the user (see flatpak/README.md).
+flatpak:
+	flatpak-builder --user --install --force-clean flatpak/build flatpak/io.github.vianney_g.omatro.yml
