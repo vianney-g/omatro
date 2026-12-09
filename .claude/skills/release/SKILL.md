@@ -10,12 +10,13 @@ A release goes out in two places: a **GitHub release** (built by
 archive with the binary, launcher entry, icon and a `.sha256`, and the pacman package
 built from `pkgbuild/PKGBUILD` set to the tag's version) and the **AUR package**
 `omatro`, which builds from the tag's source tarball (`pkgbuild/PKGBUILD` in this repo
-is the reference copy; the AUR repo is a separate git repo).
+is the reference copy; the AUR repo is a separate git repo). The Flatpak (`flatpak/`) is
+not on Flathub yet, but its metadata follows each release (step 2).
 
 Pushing a tag and pushing to the AUR publish things other people install: when the
 maintainer asked for a release, that is the go-ahead, but stop and report instead of
 pushing whenever a check fails. Talk to the maintainer in French; commit messages,
-release notes and the PKGBUILD stay in English.
+release notes, the PKGBUILD and the AppStream metadata stay in English.
 
 ## 0. Where things stand
 
@@ -50,7 +51,21 @@ releasing, not after.
 
 Set `version = "X.Y.Z"` in `app/Cargo.toml` and `engine/Cargo.toml`, then refresh the
 lockfile and check it builds (the workflow uses `--locked`, so a stale `Cargo.lock`
-fails the release):
+fails the release).
+
+The Flatpak's AppStream metadata lists every version, newest first: software centres
+and Flathub show the version and date from there. Add the new one at the top of
+`<releases>` in the same commit:
+
+```sh
+sed -i "s|<releases>|<releases>\n    <release version=\"X.Y.Z\" date=\"$(date +%F)\" />|" \
+  flatpak/io.github.vianney_g.omatro.metainfo.xml
+appstreamcli validate --no-net flatpak/io.github.vianney_g.omatro.metainfo.xml
+```
+
+The Flatpak builds offline from `flatpak/cargo-sources.json`: if
+`git diff vPREV -- Cargo.lock` shows dependencies that changed (not just the two
+workspace versions), regenerate it (see `flatpak/README.md`) and add it to the commit.
 
 ```sh
 cargo update -w && cargo build -q --release -p omatro
