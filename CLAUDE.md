@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 omatro is a Balatro-like card game for Omarchy: a standalone Qt Quick application written
-in Rust with cxx-qt. The README covers the rules and the JSON protocol; the jokers are listed in
+in Rust with cxx-qt. The README covers the rules (the JSON protocol is in `docs/protocol.md`); the jokers are listed in
 `docs/jokers.md`.
 
 Game content (jokers and, later, consumables, bosses, decks…) is themed around Omarchy,
@@ -65,7 +65,7 @@ A Cargo workspace with two crates:
   engine. It is used both by the `omatro-engine` binary (stdin/stdout) and by the app.
   Commands and responses are serde enums (`tag = "cmd"` / `tag = "event"`,
   `snake_case`): a protocol change touches these enums, the QML that reads the
-  responses, and the README table.
+  responses, and the table in `docs/protocol.md`.
 - `app/` (`omatro`): `bridge.rs` (cxx-qt bridge) exposes two QObjects to QML:
   `Engine.handle(json) -> json`, which wraps a `Session` (so the QML also goes through
   the JSON protocol, never through Rust types), and the `OmarchyTheme` singleton
