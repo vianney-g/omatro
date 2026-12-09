@@ -8,10 +8,14 @@ description: Publishes a new version of omatro, end to end - checks, version bum
 A release goes out in two places: a **GitHub release** (built by
 `.github/workflows/release.yml` when a `v*` tag is pushed: Arch container, tests,
 archive with the binary, launcher entry, icon and a `.sha256`, and the pacman package
-built from `pkgbuild/PKGBUILD` set to the tag's version) and the **AUR package**
+built from `pkgbuild/PKGBUILD` set to the tag's version, and the Flatpak bundle
+`omatro-x86_64.flatpak`, built first by the workflow's `flatpak` job on Ubuntu) and
+the **AUR package**
 `omatro`, which builds from the tag's source tarball (`pkgbuild/PKGBUILD` in this repo
-is the reference copy; the AUR repo is a separate git repo). The Flatpak (`flatpak/`) is
-not on Flathub yet, but its metadata follows each release (step 2).
+is the reference copy; the AUR repo is a separate git repo). The Flatpak is
+distributed only as that bundle, never on Flathub (its policy refuses AI-written
+manifests and submissions: don't prepare one); its metadata follows each release
+(step 2).
 
 Pushing a tag and pushing to the AUR publish things other people install: when the
 maintainer asked for a release, that is the go-ahead, but stop and report instead of
@@ -79,6 +83,11 @@ git push && git tag vX.Y.Z && git push origin vX.Y.Z
 gh run list --limit 1                       # the run started by the tag
 gh run watch <id> --exit-status             # in the background: about 10 minutes
 ```
+
+The `flatpak` job runs first (it downloads the KDE SDK: the longest part); the
+release job waits for it, so a failed Flatpak build publishes nothing. Once done,
+`gh release view vX.Y.Z --json assets -q '.assets[].name'` must list the archive,
+its `.sha256`, the pacman package and `omatro-x86_64.flatpak` with its `.sha256`.
 
 On failure, read `gh run view <id> --log-failed`, fix, and move the tag onto the fix:
 `git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`, delete a half-made release

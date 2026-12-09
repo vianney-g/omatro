@@ -1,17 +1,52 @@
 # Pushing a version tag (git tag v0.1.0 && git push --tags) builds omatro on
-# Arch Linux, runs the tests and publishes a GitHub release with the archive
-# and the pacman package (pkgbuild/PKGBUILD, set to this version).
+# Arch Linux, runs the tests and publishes a GitHub release with the archive,
+# the pacman package (pkgbuild/PKGBUILD, set to this version) and the Flatpak
+# bundle, for the other distributions (flatpak/, on the KDE runtime).
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  # Run by hand (gh workflow run release.yml), it only builds the Flatpak
+  # bundle, as an artifact: a check before tagging.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # The bundle keeps a version-less name, so that the README's
+  # releases/latest/download link always finds the latest one.
+  flatpak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Ubuntu's AppArmor keeps bubblewrap (flatpak-builder's sandbox) from
+      # making user namespaces.
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build
+        run: |
+          flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse \
+            --force-clean --repo=flatpak/repo flatpak/build flatpak/io.github.vianney_g.omatro.yml
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            flatpak/repo omatro-x86_64.flatpak io.github.vianney_g.omatro
+          sha256sum omatro-x86_64.flatpak > omatro-x86_64.flatpak.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: omatro-x86_64.flatpak*
+
   release:
+    needs: flatpak
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -50,12 +85,18 @@ jobs:
           cp "$package" "$GITHUB_WORKSPACE/"
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: flatpak
+
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             ${{ env.ARCHIVE }}
             ${{ env.ARCHIVE }}.sha256
             ${{ env.PACKAGE }}
+            omatro-x86_64.flatpak
+            omatro-x86_64.flatpak.sha256
           body: |
             omatro ${{ github.ref_name }} for Linux x86_64, built on Arch Linux.
 
@@ -65,7 +106,16 @@ jobs:
             sudo pacman -U https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ env.PACKAGE }}
             ```
 
-            Elsewhere, the archive needs Qt 6: `sudo pacman -S qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg` (the last two for the music and sounds). Then, from
+            On other distributions, install the Flatpak (it brings its own Qt; Flathub
+            provides the KDE runtime it runs on):
+
+            ```sh
+            flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+            curl -LO https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/omatro-x86_64.flatpak
+            flatpak install --user omatro-x86_64.flatpak
+            ```
+
+            Or take the archive, which needs Qt 6: `sudo pacman -S qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg` (the last two for the music and sounds). Then, from
             the unpacked archive, run `./omatro`, or install it with its launcher
             entry and icon:
 

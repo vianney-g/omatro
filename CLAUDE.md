@@ -38,11 +38,13 @@ To poke at the engine by hand:
 
 Releases: bump `version` in `app/Cargo.toml` and `engine/Cargo.toml`, then push a
 `v<version>` tag; `.github/workflows/release.yml` builds on Arch Linux, runs the tests
-and publishes the archive (binary, launcher entry, icon) with its checksum.
+and publishes the archive (binary, launcher entry, icon) with its checksum, the pacman
+package and the Flatpak bundle.
 
-The Flatpak (`flatpak/`, KDE runtime, for distributions other than Arch) builds
-offline: after any change to `Cargo.lock`, regenerate `flatpak/cargo-sources.json`
-(see `flatpak/README.md`).
+The Flatpak (`flatpak/`, KDE runtime, for distributions other than Arch) is
+distributed as that bundle, not on Flathub (whose policy refuses AI-written
+manifests and submissions). It builds offline: after any change to `Cargo.lock`,
+regenerate `flatpak/cargo-sources.json` (see `flatpak/README.md`).
 
 ## Architecture
 

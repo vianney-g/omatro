@@ -22,6 +22,19 @@ flatpak run io.github.vianney_g.omatro
 
 The build reuses `.flatpak-builder/`; `flatpak/build/` holds the last build.
 
+## Releases
+
+The release workflow (`.github/workflows/release.yml`) builds the Flatpak on
+Ubuntu and attaches it to the release as a single-file bundle,
+`omatro-x86_64.flatpak`; the README tells how to install it. The bundle is not
+on Flathub: Flathub refuses manifests and submissions written with AI. To make
+one locally, after `make flatpak`:
+
+```sh
+flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+  ~/.local/share/flatpak/repo omatro-x86_64.flatpak io.github.vianney_g.omatro master
+```
+
 ## When Cargo.lock changes
 
 The build is offline: after any change to `Cargo.lock`, generate the crate list

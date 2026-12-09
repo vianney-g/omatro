@@ -32,6 +32,26 @@ git clone https://github.com/vianney-g/omatro && cd omatro/pkgbuild && makepkg -
 
 ### Other distributions
 
+Each release comes with a Flatpak bundle (`omatro-x86_64.flatpak`), which brings
+its own Qt. It is not on Flathub, but runs on the KDE runtime that Flathub
+provides. With Flatpak installed (Ubuntu: `sudo apt install flatpak`):
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+curl -LO https://github.com/vianney-g/omatro/releases/latest/download/omatro-x86_64.flatpak
+flatpak install --user omatro-x86_64.flatpak
+flatpak run io.github.vianney_g.omatro   # or from the application menu
+```
+
+The game doesn't update itself: for a new version, download the bundle again and
+run `flatpak install --user --reinstall omatro-x86_64.flatpak` (the game in
+progress and the profile stay, in `~/.var/app/io.github.vianney_g.omatro/`).
+`flatpak uninstall --user io.github.vianney_g.omatro` removes it.
+
+On Omarchy, the Flatpak follows the theme too, but keeps the default corners
+(Hyprland's rounding can't be read from its sandbox): prefer the pacman package
+there.
+
 Releases also hold a plain archive (binary, launcher entry, icon). It needs Qt 6
 installed.
 
