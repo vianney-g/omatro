@@ -135,8 +135,10 @@ Account → SSH Public Key) or `~/.ssh/config` lacks the `Host aur.archlinux.org
 Why `options=('!lto')` stays in the PKGBUILD: makepkg's default LTO turns cxx-qt's C++
 objects into bitcode the Rust linker can't resolve (undefined `qstring_*` symbols).
 
-The README's `pacman -U` line names a version: point it at the new release's package
-in the same commit.
+The README's `curl -LO` and `pacman -U` lines name a version: point them at the new
+release's package in the same commit. Keep the download step: the package is not
+signed, and pacman refuses an unsigned package from a URL (`RemoteFileSigLevel`),
+not from a file.
 
 AUR registration was closed in October 2026 (a wave of bot accounts); until the
 maintainer has an account, skip the AUR push, but still update `pkgbuild/PKGBUILD`

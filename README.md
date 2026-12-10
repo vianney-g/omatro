@@ -21,8 +21,11 @@ Each [release](https://github.com/vianney-g/omatro/releases) comes with a pacman
 package, which brings Qt 6 along:
 
 ```sh
-sudo pacman -U https://github.com/vianney-g/omatro/releases/download/v1.0.0/omatro-1.0.0-1-x86_64.pkg.tar.zst
+curl -LO https://github.com/vianney-g/omatro/releases/download/v1.0.0/omatro-1.0.0-1-x86_64.pkg.tar.zst
+sudo pacman -U omatro-1.0.0-1-x86_64.pkg.tar.zst
 ```
+
+(The package isn't signed: pacman refuses it from a URL, but takes it as a file.)
 
 Or build the package from the latest release's source, with pacman tracking it:
 

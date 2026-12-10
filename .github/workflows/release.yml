@@ -100,10 +100,12 @@ jobs:
           body: |
             omatro ${{ github.ref_name }} for Linux x86_64, built on Arch Linux.
 
-            On Arch (and Omarchy), install the package, which brings Qt 6 along:
+            On Arch (and Omarchy), install the package, which brings Qt 6 along (it isn't
+            signed: pacman refuses it from a URL, but takes it as a file):
 
             ```sh
-            sudo pacman -U https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ env.PACKAGE }}
+            curl -LO https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ env.PACKAGE }}
+            sudo pacman -U ${{ env.PACKAGE }}
             ```
 
             On other distributions, install the Flatpak (it brings its own Qt; Flathub
