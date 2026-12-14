@@ -9,7 +9,7 @@ import "Labels.js" as Labels
 // read in its full view, hovered, beside it (`peek`, through Peek and
 // CardPeek; the joker row shows it under the row itself).
 // Hovered, it leans towards the pointer in perspective, a light following
-// the pointer on it; at rest, it breathes (each joker at its own pace).
+// the pointer on it; at rest, it keeps still.
 Item {
   id: root
 
@@ -71,26 +71,8 @@ Item {
       axis { x: 1; y: 0; z: 0 }
       angle: -10 * root.leanY
       Behavior on angle { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-    },
-    // Breathing: a slow swell and float.
-    Scale {
-      origin.x: root.width / 2; origin.y: root.height / 2
-      xScale: 1 + 0.012 * root.breath; yScale: xScale
-    },
-    Translate { y: -Style.space(2) * root.breath }
-  ]
-  property real breath: 0
-  SequentialAnimation on breath {
-    running: root.lively && root.visible && !root.hidden
-    loops: Animation.Infinite
-    // Each joker starts at its own moment, so that they don't breathe together.
-    PauseAnimation { duration: Math.random() * 2500 }
-    SequentialAnimation {
-      loops: Animation.Infinite
-      NumberAnimation { to: 1; duration: 1800; easing.type: Easing.InOutSine }
-      NumberAnimation { to: 0; duration: 1800; easing.type: Easing.InOutSine }
     }
-  }
+  ]
 
   function flash(text, color) {
     popup.text = text

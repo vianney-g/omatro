@@ -1341,8 +1341,9 @@ Window {
 
     // ---- the Omarchy wallpaper, blurred, behind everything, under a veil
     // of the theme's background so that the game stays readable. Blurred once
-    // at a fixed size (in its proportions), then scaled to cover the window:
-    // resizing never blurs it again, nor stretches it.
+    // at a fixed size (in its proportions), into a texture (the layer) then
+    // scaled to cover the window: frames and resizing never blur it again,
+    // nor stretch it.
     Item {
       anchors.fill: parent
       visible: settings.wallpaper && wallpaperImage.status === Image.Ready
@@ -1356,6 +1357,8 @@ Window {
         anchors.centerIn: parent
         // Covers the window (a little more: blurred edges fade out).
         scale: 1.08 * Math.max(parent.width / width, parent.height / height)
+        layer.enabled: true
+        layer.smooth: true
         Image {
           id: wallpaperImage
           anchors.fill: parent

@@ -10,13 +10,18 @@ Item {
   enabled: false  // never in the way of the pointer
 
   function start() {
+    landed.stop()
+    system.running = true
     rain.enabled = true
     stopRain.restart()
   }
 
   readonly property var hues: [Colors.accent, Colors.urgent, Colors.warm, Colors.green, Colors.cyan, Colors.magenta]
 
-  ParticleSystem { id: system }
+  // Stopped once the last confetti has fallen: a running system, even
+  // paused, redraws the window at every frame.
+  ParticleSystem { id: system; running: false }
+  Timer { id: landed; interval: 4600; onTriggered: system.running = false }
 
   Emitter {
     id: rain
@@ -30,7 +35,11 @@ Item {
     velocity: PointDirection { y: Style.space(160); yVariation: Style.space(90); xVariation: Style.space(80) }
     acceleration: PointDirection { y: Style.space(40) }
   }
-  Timer { id: stopRain; interval: 2600; onTriggered: rain.enabled = false }
+  Timer {
+    id: stopRain
+    interval: 2600
+    onTriggered: { rain.enabled = false; landed.restart() }
+  }
 
   // Fluttering sideways.
   Wander {

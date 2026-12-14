@@ -7,7 +7,11 @@ import omatro
 Item {
   id: root
 
-  ParticleSystem { id: system }
+  // Stopped between bursts, once the last sparks have died: a running
+  // system, even paused, redraws the window at every frame. (Its `empty`
+  // can't tell: it never changes after a burst.)
+  ParticleSystem { id: system; running: false }
+  Timer { id: rest; interval: 700; onTriggered: system.running = false }
 
   // One painter per colour in use, so each burst keeps its own colour.
   ImageParticle {
@@ -47,6 +51,8 @@ Item {
     if (!item) return
     var p = item.mapToItem(root, item.width / 2, middle ? item.height / 2 : 0)
     var emitter = kind === "chips" ? chips : kind === "mult" ? mult : warm
+    system.running = true
+    rest.restart()
     emitter.burst(count || 14, p.x, p.y)
   }
 }

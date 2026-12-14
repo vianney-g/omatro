@@ -20,8 +20,11 @@ Item {
   readonly property color middle: Qt.tint(Colors.urgent, Util.alpha(Colors.warm, 0.6))
   readonly property color core: Qt.lighter(Colors.warm, 1.25)
 
-  // Always running: when the emitters stop, the flames still burn out.
-  ParticleSystem { id: fire }
+  // Stopped once the flames have burnt out (the longest life, an ember's):
+  // a running system, even paused, redraws the window at every frame.
+  ParticleSystem { id: fire; running: root.heat > 0 || burnOut.running }
+  Timer { id: burnOut; interval: 1300 }
+  onHeatChanged: if (heat === 0) burnOut.restart()
 
   ImageParticle {
     system: fire; groups: ["outer"]

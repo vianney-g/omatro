@@ -16,7 +16,7 @@ QtObject {
 
   function space(px) { return Math.round(px * scale) }
   // The speed of the game's animations (settings: ×1, ×2, ×4), and a
-  // duration at that speed. Ambient motion (breathing, shines, bosses) keeps
+  // duration at that speed. Ambient motion (shines, bosses) keeps
   // its own pace.
   property real speed: 1
   function ms(duration) { return Math.round(duration / speed) }
