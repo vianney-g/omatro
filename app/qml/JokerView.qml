@@ -71,13 +71,24 @@ Item {
       axis { x: 1; y: 0; z: 0 }
       angle: -10 * root.leanY
       Behavior on angle { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-    }
+    },
+    // Its own motion as it acts (react).
+    Translate { id: kick }
   ]
 
   function flash(text, color) {
     popup.text = text
     popup.color = color
     flashAnim.restart()
+  }
+  // The joker acts its own way, after its personality (Main.jokerAct):
+  // `motion` is "recoil" (Bang Bang fires). Sober effects, or a motion it
+  // doesn't know, give the plain flash.
+  function react(motion, text, color) {
+    if (Style.sober || motion !== "recoil") return flash(text, color)
+    popup.text = text
+    popup.color = color
+    recoilAnim.restart()
   }
 
   // The edition's shadow, under the joker (EditionLayer).
@@ -320,6 +331,26 @@ Item {
       NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
     }
     PauseAnimation { duration: Style.ms(220) }
+    NumberAnimation { target: popup; property: "opacity"; to: 0; duration: Style.ms(200) }
+  }
+
+  // It fires: it kicks up and back, the shot's word punched out under it,
+  // then it settles.
+  SequentialAnimation {
+    id: recoilAnim
+    ParallelAnimation {
+      NumberAnimation { target: face; property: "rotation"; from: 0; to: -14; duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: kick; property: "y"; from: 0; to: -Style.space(18); duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: face; property: "scale"; from: 1; to: 1.12; duration: Style.ms(50) }
+      NumberAnimation { target: popup; property: "opacity"; to: 1; duration: Style.ms(30) }
+      NumberAnimation { target: popup; property: "scale"; from: 1.8; to: 1; duration: Style.ms(160); easing.type: Easing.OutBack }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(320); easing.type: Easing.OutBack }
+      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(320); easing.type: Easing.OutBounce }
+      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(320); easing.type: Easing.OutBack }
+    }
+    PauseAnimation { duration: Style.ms(100) }
     NumberAnimation { target: popup; property: "opacity"; to: 0; duration: Style.ms(200) }
   }
 }

@@ -20,6 +20,7 @@ Item {
     "cash-out": 1, "buy": 0.5, "sell": 1, "reroll": 1, "pack": 1, "pick": 1, "skip": 0.5,
     "use": 0.5, "merge": 0.7, "achievement": 0.7, "found": 0.7, "error": 0.5,
     "card-break": 0.6, "card-change": 0.5, "quake-1": 0.8, "quake-2": 0.8,
+    "overheat": 0.5, "magic-smoke": 0.8, "bang-1": 0.6, "bang-2": 1,
   })
   // The chips steps climb a scale: chips-0 to chips-11.
   readonly property int chipNotes: 12

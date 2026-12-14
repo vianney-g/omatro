@@ -232,6 +232,7 @@ Window {
   // earthquake), 2 by default.
   property real quakeAmplitude: 0
   function quake(strength) {
+    if (Style.sober) return
     var s = strength || 2
     quakeAmplitude = Style.space(3 + 3 * s)
     quakeAnim.loops = 2 + 2 * s
@@ -289,6 +290,8 @@ Window {
     property bool wallpaper: true
     // How fast the hands play out (A): 1, 2 or 4.
     property int animationSpeed: 1
+    // Effects: full, or sober (no screen shaking, no joker motions).
+    property bool soberEffects: false
     // A built-in theme forced in place of the system's (T; "": the system's).
     property string theme: ""
     // The guided first game: "" until the profile says whether a game was
@@ -297,6 +300,7 @@ Window {
     property string guideSeen: ""
   }
   Binding { target: Style; property: "speed"; value: settings.animationSpeed }
+  Binding { target: Style; property: "sober"; value: settings.soberEffects }
   Connections {
     target: settings
     function onThemeChanged() { OmarchyTheme.useTheme(settings.theme) }
@@ -497,6 +501,7 @@ Window {
     cardChangesTime = Style.ms(620)
     var shown = false
     var broke = false
+    var overheated = false
     var dropped = false
     changes.forEach(function(c) {
       var view = cardView(c.card.id)
@@ -508,8 +513,11 @@ Window {
           shatterSparks.views = shatterSparks.views.concat([view])
           shatterSparks.restart()
           cardChangesTime = Style.ms(1300)
-        } else view.vanish()
-        broke = true
+          overheated = true
+        } else {
+          view.vanish()
+          broke = true
+        }
       } else if (c.change === "discarded") {
         view.drop()
         dropped = true
@@ -525,17 +533,21 @@ Window {
       if (source) source.flash("", Colors.accent)
       shown = true
     })
-    if (shown) sound(broke ? "card-break" : dropped ? "discard" : "card-change")
+    // An Overclocked card sounds its own way (then "magic-smoke").
+    if (overheated) sound("overheat")
+    if (shown && (broke || !overheated)) sound(broke ? "card-break" : dropped ? "discard" : "card-change")
     return shown
   }
-  // Sparks as an Overclocked card bursts (after it overheats).
+  // Sparks as an Overclocked card bursts (after it overheats), and the
+  // magic smoke escaping.
   SequentialAnimation {
     id: shatterSparks
     property var views: []
     PauseAnimation { duration: Style.ms(500) }
     ScriptAction {
       script: {
-        shatterSparks.views.forEach(function(v) { sparks.burst(v, "warm", 28, true) })
+        shatterSparks.views.forEach(function(v) { sparks.burst(v, "warm", 28, true); smoke.puff(v) })
+        if (shatterSparks.views.length) root.sound("magic-smoke")
         shatterSparks.views = []
       }
     }
@@ -980,6 +992,7 @@ Window {
     scoring = r.score
     pendingState = r.state
     stepIndex = -1
+    bangs = 0
     showTotal = false
     liveChips = r.score.base_chips
     liveMult = r.score.base_mult
@@ -1043,7 +1056,14 @@ Window {
         : step.source.kind === "joker" ? jokerRepeater.itemAt(step.source.index)
         : null
       if (step.effect === "balance") notice = I18n.tr("Hyprland Dwindle balanced chips and mult")
-      if (view) view.flash(Labels.effect(step.effect), color, step.effect)
+      var act = step.source.kind === "joker" ? jokerAct(step) : null
+      if (act) {
+        sound(act.sound)
+        if (view) {
+          view.react(act.motion, act.text, act.color)
+          if (act.sparks) sparks.burst(view, act.sparks, 18)
+        }
+      } else if (view) view.flash(Labels.effect(step.effect), color, step.effect)
       // Money flies from what pays.
       if (view && Labels.isMoney(step.effect)) coins.fly(view, moneyValue, step.effect.money)
     } else if (stepIndex === steps.length) {
@@ -1079,6 +1099,24 @@ Window {
       }
       fireOut.restart()
     }
+  }
+
+  // ---- jokers' personalities: a joker acting its own way rather than
+  // with the plain flash. { text, color, sound, motion (JokerView.react),
+  // sparks (their kind) }, or null.
+  property int bangs: 0
+  function jokerAct(step) {
+    var joker = game ? game.jokers[step.source.index] : null
+    if (!joker) return null
+    switch (joker.id) {
+    case "bang_bang":
+      // Each retrigger a shot, the second louder.
+      if (step.effect !== "again") return null
+      bangs++
+      return { text: I18n.tr("Bang!"), color: Colors.warm, sound: "bang-" + Math.min(bangs, 2),
+               motion: "recoil", sparks: "warm" }
+    }
+    return null
   }
 
   Timer {
@@ -1848,6 +1886,7 @@ Window {
                 }
               }
               function flash(text, color) { view.flash(text, color) }
+              function react(motion, text, color) { view.react(motion, text, color) }
               // The joker at the row's size: its view keeps its full size,
               // scaled down.
               Item {
@@ -2478,6 +2517,10 @@ Window {
       id: sparks
       anchors.fill: parent
     }
+    Smoke {
+      id: smoke
+      anchors.fill: parent
+    }
 
     // ---- the draw pile, bottom right, beside the buttons: a click shows
     // the whole deck (P)
@@ -2584,12 +2627,14 @@ Window {
       soundVolume: settings.soundVolume
       wallpaper: settings.wallpaper
       animationSpeed: settings.animationSpeed
+      soberEffects: settings.soberEffects
       theme: settings.theme
       themes: root.themes
       onThemeSet: function(id) { settings.theme = id }
       onGuideAgain: { root.guideAgain(); root.optionsOpen = false }
       onToggleWallpaper: settings.wallpaper = !settings.wallpaper
       onAnimationSpeedSet: function(speed) { settings.animationSpeed = speed }
+      onSoberEffectsSet: function(sober) { settings.soberEffects = sober }
       onClose: root.optionsOpen = false
       onLanguage: function(lang) { root.setLanguage(lang) }
       onToggleMusic: root.toggleMusic()

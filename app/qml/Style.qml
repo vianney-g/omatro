@@ -20,6 +20,9 @@ QtObject {
   // its own pace.
   property real speed: 1
   function ms(duration) { return Math.round(duration / speed) }
+  // Effects (settings: full or sober): sober, the screen never shakes and
+  // jokers act with the plain flash, not their own motion.
+  property bool sober: false
   function fontPx(mult) { return Math.max(1, Math.round(OmarchyTheme.fontBaseSize * fit * mult)) }
 
   readonly property int normalBorderWidth: 1

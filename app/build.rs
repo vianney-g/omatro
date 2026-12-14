@@ -341,6 +341,7 @@ fn main() {
         QmlFile::from("qml/TermList.qml"),
         QmlFile::from("qml/ScoreFire.qml"),
         QmlFile::from("qml/Sparks.qml"),
+        QmlFile::from("qml/Smoke.qml"),
         QmlFile::from("qml/CardView.qml"),
         QmlFile::from("qml/SuitMark.qml"),
         QmlFile::from("qml/BossScene.qml"),

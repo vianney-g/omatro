@@ -171,6 +171,13 @@ than push the play area out.
   money counting and flying, level-ups) goes through `Style.ms()`, so that a fast player
   waits less. Ambient motion (shines, sparkles, boss scenes) keeps
   its pace.
+- Effects: the settings set `Style.sober` (full or sober effects); sober, the
+  screen never shakes (`quake`) and jokers act with the plain flash. A joker may
+  act after its personality rather than flash: `Main.jokerAct` gives, for a
+  scoring step it is the source of, its text, sound, sparks and motion, which
+  `JokerView.react` plays (Bang Bang's `recoil`). Jokers keep still at rest:
+  they move only as they act. A new motion goes in `react`, its sounds in
+  `synth.py` (or Kenney's packs) and `Sounds.levels`.
 - Sizing: every size goes through `Style.space()` / `Style.fontPx()`, i.e. theme scale ×
   `Style.fit`. `Main.qml` sets `fit` so the whole UI shrinks together when the window is
   smaller than `designWidth` × `designHeight` (tiled Hyprland windows ignore the minimum

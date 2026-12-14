@@ -2,7 +2,8 @@ import QtQuick
 import omatro
 
 // Settings (O, from anywhere): language, music and sound volumes, the
-// theme (the system's, or one of the game's), the wallpaper, the speed of the animations, the guide (shown again); then every
+// theme (the system's, or one of the game's), the wallpaper, the speed of the animations, the effects (full or sober:
+// no screen shaking, no joker motions), the guide (shown again); then every
 // key of the game, and the version.
 Rectangle {
   id: root
@@ -13,12 +14,14 @@ Rectangle {
   property real soundVolume: 0.5
   property bool wallpaper: true
   property int animationSpeed: 1
+  property bool soberEffects: false
   // The forced theme's id ("": the system's), and the built-in ones.
   property string theme: ""
   property var themes: []
   signal themeSet(string id)
   signal toggleWallpaper()
   signal animationSpeedSet(int speed)
+  signal soberEffectsSet(bool sober)
   signal guideAgain()
   signal close()
   signal language(string lang)
@@ -206,6 +209,19 @@ Rectangle {
               text: "×" + modelData
               bordered: modelData === root.animationSpeed
               onClicked: root.animationSpeedSet(modelData)
+            }
+          }
+        }
+        Label { text: I18n.tr("Effects"); color: Colors.muted }
+        Row {
+          spacing: Style.spacing.md
+          Repeater {
+            model: [false, true]
+            Button {
+              compact: true
+              text: I18n.tr(modelData ? "Sober" : "Full")
+              bordered: modelData === root.soberEffects
+              onClicked: root.soberEffectsSet(modelData)
             }
           }
         }

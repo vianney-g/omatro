@@ -209,3 +209,97 @@ def frying(seconds, heat):
 for heat, seconds in ((1, 0.7), (2, 0.95), (3, 1.2)):
     random.seed(20 + heat)
     write(f"fire-{heat}", frying(seconds, heat))
+
+# An Overclocked card gives up. First it overheats: the coil whine climbs
+# and the crackle thickens. Then the magic smoke escapes: a component pops,
+# the smoke hisses out in sputters, and the electronics power down.
+
+
+def overheat(seconds):
+    out = [0.0] * int(seconds * RATE)
+    n = len(out)
+    phase = 0.0
+    for i in range(n):
+        x = i / n
+        f = 3000 * 3 ** x
+        phase += 2 * math.pi * f / RATE
+        out[i] = 0.3 * math.sin(phase) * x ** 1.5
+    t = 0.0
+    while t < seconds:
+        x = t / seconds
+        length = int(random.uniform(0.002, 0.006) * RATE)
+        o, prev = int(t * RATE), 0.0
+        for i in range(min(length, n - o)):
+            v = random.uniform(-1, 1)
+            out[o + i] += (0.2 + 0.8 * x) * (v - prev) * math.exp(-6 * i / length)
+            prev = v
+        t += random.expovariate(20 + 120 * x)
+    return out
+
+
+def magic_smoke(seconds):
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    # The pop: a crack over a thump, clipped.
+    for i in range(int(0.15 * RATE)):
+        t = i / RATE
+        crack = random.uniform(-1, 1) * math.exp(-120 * t)
+        thump = math.sin(2 * math.pi * (60 + 160 * math.exp(-t * 40)) * t) * math.exp(-t * 25)
+        out[i] += math.tanh(2.5 * (crack + thump))
+    # The hiss: bright noise, sputtering as it thins out.
+    low = band = 0.0
+    k = 2 * math.sin(math.pi * 5000 / RATE)
+    sputter, start = 1.0, int(0.02 * RATE)
+    for i in range(start, n):
+        x = (i - start) / (n - start)
+        if i % 600 == 0:
+            sputter = random.uniform(0.3, 1.0)
+        low += k * band
+        band += k * (random.uniform(-1, 1) - low - 0.5 * band)
+        out[i] += 0.45 * band * sputter * math.exp(-3.5 * x) * min(1.0, (i - start) / 800)
+    # Powering down: a whine falling away.
+    phase = 0.0
+    for i in range(int(0.05 * RATE), n):
+        x = i / n
+        f = 1400 * 0.06 ** x
+        phase += 2 * math.pi * f / RATE
+        out[i] += 0.12 * math.sin(phase) * (1 - x) ** 2
+    return out
+
+
+random.seed(31)
+write("overheat", overheat(0.5))
+random.seed(32)
+write("magic-smoke", magic_smoke(1.3))
+
+# Bang Bang's retriggers: a cap gun's crack over a thump and a short room
+# echo; the second shot, louder (its level, in Sounds.qml), ricochets.
+
+
+def bang(seconds, drive):
+    out = []
+    room = 0.0
+    for i in range(int(seconds * RATE)):
+        t = i / RATE
+        crack = random.uniform(-1, 1) * math.exp(-90 * t)
+        thump = math.sin(2 * math.pi * (50 + 130 * math.exp(-t * 30)) * t) * math.exp(-t * 14)
+        room += 0.08 * (random.uniform(-1, 1) - room)  # low-passed noise
+        out.append(math.tanh(drive * (crack + thump)) + 1.5 * room * math.exp(-t * 9))
+    return out
+
+
+def ricochet(seconds):
+    out, phase = [], 0.0
+    n = int(seconds * RATE)
+    for i in range(n):
+        x = i / n
+        f = 2900 * 0.5 ** x * (1 + 0.03 * math.sin(2 * math.pi * 30 * i / RATE))
+        phase += 2 * math.pi * f / RATE
+        out.append(math.sin(phase) * min(1.0, x * 20) * (1 - x) ** 2)
+    return out
+
+
+random.seed(41)
+write("bang-1", bang(0.4, 2.0))
+random.seed(42)
+write("bang-2", mix((0, bang(0.5, 3.5)), (0.06, [0.35 * v for v in ricochet(0.45)])))
