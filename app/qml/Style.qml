@@ -39,9 +39,10 @@ QtObject {
     readonly property int huge: root.space(18)
   }
 
-  // "monospace" is the fontconfig alias set by `omarchy font set`.
+  // The theme's font ("monospace", the fontconfig alias set by `omarchy font
+  // set`) with our suits (src/fonts.rs).
   readonly property QtObject font: QtObject {
-    readonly property string family: "monospace"
+    readonly property string family: "Omatro Suits"
     readonly property int caption: root.fontPx(0.833)
     readonly property int body: root.fontPx(1.0)
     readonly property int subtitle: root.fontPx(1.083)

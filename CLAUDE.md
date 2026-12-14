@@ -80,7 +80,11 @@ A Cargo workspace with two crates:
   wallpaper then): six of Omarchy's, copied as they are, and Okabe Night, for
   colorblind players. A theme may give each suit its own colour (`hearts`, `diamonds`,
   `clubs`, `spades` in its TOML; else the red and the text colour): QML colours suits
-  only through `Colors.suit(s)`. `theme.rs`'s tests check every built-in theme's
+  only through `Colors.suit(s)`. Suits are drawn by our own font, `app/fonts/OmatroSuits.otf`
+  (written by `uv run app/fonts/suits.py`: hearts and clubs filled, diamonds and
+  spades hollow), which `Style.font.family` asks for first: `src/fonts.rs` loads it
+  and has Qt take every other character from the theme's font, so a text writes
+  ♥♦♣♠ as characters, never as drawings. `theme.rs`'s tests check every built-in theme's
   contrast, and that Okabe Night's suits stay apart under simulated colour blindness.
 - QML (`app/qml/`): embedded in the binary as the `omatro` module. Every new QML file
   must be declared in `app/build.rs` (singletons with `.singleton(true)`, `.js` files

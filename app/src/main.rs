@@ -1,6 +1,7 @@
 //! omatro: a Balatro-like card game, in the colors of the Omarchy theme.
 
 mod bridge;
+mod fonts;
 mod theme;
 
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
@@ -20,6 +21,8 @@ fn main() {
         app.as_mut().set_application_name(&QString::from("omatro"));
     }
     let mut engine = QQmlApplicationEngine::new();
+    // Once the engine is there, as are the resources.
+    fonts::use_suits_font();
     if let Some(engine) = engine.as_mut() {
         engine.load(&QUrl::from("qrc:/qt/qml/omatro/qml/Main.qml"));
     }

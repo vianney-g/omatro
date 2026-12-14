@@ -3,9 +3,14 @@ use qt_build_utils::QResourceFile;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The files embedded next to the QML: Labels.js, the music, the sounds.
+/// The files embedded next to the QML: Labels.js, the suits' font, the
+/// music, the sounds.
 fn resources() -> Vec<String> {
-    let mut files = vec!["qml/Labels.js".to_string()];
+    println!("cargo:rerun-if-changed=fonts/OmatroSuits.otf");
+    let mut files = vec![
+        "qml/Labels.js".to_string(),
+        "fonts/OmatroSuits.otf".to_string(),
+    ];
     for (dir, ext) in [("music", "opus"), ("sounds", "wav")] {
         println!("cargo:rerun-if-changed={dir}");
         let mut found: Vec<String> = std::fs::read_dir(dir)
@@ -372,6 +377,6 @@ fn main() {
     // Compiled at build time: the .qsb files are not kept in the repository.
     .qrc_resources(shaders())
     .qrc_resources(art())
-    .files(["src/bridge.rs"])
+    .files(["src/bridge.rs", "src/fonts.rs"])
     .build();
 }
