@@ -435,3 +435,33 @@ write("tick-tock", mix((0, tone(2600, 0.04, decay=120, wave_shape="bell")),
 # ThePrimeagen: whoosh.
 random.seed(59)
 write("whoosh", noise_band(0.3, 300, 3500, q=0.4, env=lambda x: math.sin(math.pi * x) ** 2))
+
+# Milestones: a single hand far beyond the blind, once a game each.
+
+# 10×, thermal throttling: the fans scream up, then the clock is cut down:
+# a whine falling, a relay's clack, the fans spinning down.
+random.seed(61)
+write("throttle", mix((0, fan(1.1, 400, 3400, rise=0.85)),
+                      (0.95, [0.5 * v for v in sweep(2400, 300, 0.5, decay=3)]),
+                      (0.95, [0.6 * v for v in clack()]),
+                      (1.0, [0.35 * v for v in fan(0.9, 1400, 300, rise=0.05)])))
+
+# 100×, the score overflows: a glitch climbing to the top, a drop to the
+# bottom, a beat of silence, then it starts again with a chirp.
+random.seed(62)
+climb = crushed(0.5, [440, 660, 880, 1320, 1760, 2640, 3520], hold=8, bits=2)
+climb = [v * (0.4 + 0.6 * i / len(climb)) for i, v in enumerate(climb)]
+write("wraparound", mix((0, climb), (0.5, sweep(3000, 60, 0.3, decay=5)),
+                        (0.95, [0.6 * v for v in sweep(300, 1800, 0.12, decay=8)])))
+
+# 1000×, the kernel panic of joy: the BIOS beep, the disk seeking, then
+# the boot chime as Omarchy's logo shows.
+random.seed(63)
+reboot = [(0, [0.5 * v for v in tone(1000, 0.18, decay=2, wave_shape="square")])]
+t = 0.35
+while t < 1.7:
+    reboot.append((t, [0.5 * v for v in click(0.015, 400)]))
+    t += random.uniform(0.03, 0.12)
+for k, n in enumerate((60, 67, 72, 76, 79)):
+    reboot.append((1.85 + 0.07 * k, [0.4 * v for v in tone(note(n), 1.2, decay=3, wave_shape="bell")]))
+write("reboot", mix(*reboot))

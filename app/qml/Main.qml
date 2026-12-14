@@ -178,7 +178,84 @@ Window {
       if (root.news.length === 0) stop()
     }
   }
-  Behavior on shownScore { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+  Behavior on shownScore {
+    enabled: !root.scoreStutters
+    NumberAnimation { duration: 900; easing.type: Easing.OutCubic }
+  }
+
+  // ---- milestones: a single hand far beyond the blind, each tier once a
+  // game (settings.milestone). 1 at 10× the target: thermal throttling;
+  // 2 at 100×: the score overflows; 3 at 1000×: a kernel panic, of joy.
+  // They take the place of the quake.
+  function milestoneFor(total) {
+    var target = game ? game.target : null
+    if (target === null || target <= 0) return 0
+    return total >= 1000 * target ? 3 : total >= 100 * target ? 2 : total >= 10 * target ? 1 : 0
+  }
+  // Plays the tier's show, the blind score going up to `score`; how long
+  // to wait before scoring goes on (-1: until the reboot is done).
+  function playMilestone(tier, score) {
+    if (tier === 1) {
+      sound("throttle")
+      if (Style.sober) shownScore = score
+      else {
+        stutterScore(score)
+        heatEdge.start()
+      }
+      showNews([{ kind: "alert", title: I18n.tr("CPU at 105 °C"), name: I18n.tr("Throttling to save your points"), text: "" }])
+      return 2200
+    }
+    if (tier === 2) {
+      sound("wraparound")
+      shownScore = score
+      overflowAnim.restart()
+      if (!Style.sober) glitch.start()
+      showNews([{ kind: "alert", title: I18n.tr("Score overflowed"), name: I18n.tr("Wrapped around, then thought better of it"), text: "" }])
+      return 1600
+    }
+    sound("reboot")
+    shownScore = score
+    reboot.start()
+    return -1
+  }
+  // Thermal throttling: the blind score climbs in fits and starts.
+  property bool scoreStutters: false
+  function stutterScore(score) {
+    scoreStutters = true
+    stutterTimer.low = shownScore
+    stutterTimer.high = score
+    stutterTimer.tick = 0
+    stutterTimer.interval = 150
+    stutterTimer.restart()
+  }
+  Timer {
+    id: stutterTimer
+    property real low: 0
+    property real high: 0
+    property int tick: 0
+    // How far up it gets at each fit.
+    readonly property var stops: [0.06, 0.1, 0.32, 0.36, 0.68, 0.71, 1]
+    onTriggered: {
+      root.shownScore = low + (high - low) * stops[tick]
+      tick++
+      if (tick >= stops.length) {
+        root.scoreStutters = false
+        return
+      }
+      interval = 100 + Math.random() * 260
+      restart()
+    }
+  }
+  // The score overflowing: what the blind score shows instead, for a moment.
+  property string scoreOverride: ""
+  SequentialAnimation {
+    id: overflowAnim
+    ScriptAction { script: root.scoreOverride = Labels.number(-2147483648) }
+    PauseAnimation { duration: 450 }
+    ScriptAction { script: root.scoreOverride = "NaN" }
+    PauseAnimation { duration: 400 }
+    ScriptAction { script: root.scoreOverride = "" }
+  }
   // Flames on the blind score while a single hand beats the blind: 1 at the
   // target, 2 at 1.5×, 3 at 3×; they die down a moment after the hand.
   property int fireHeat: 0
@@ -292,6 +369,9 @@ Window {
     property int animationSpeed: 1
     // Effects: full, or sober (no screen shaking, no joker motions).
     property bool soberEffects: false
+    // The highest milestone this game has seen (0 to 3, see milestoneFor):
+    // each shows once a game.
+    property int milestone: 0
     // A built-in theme forced in place of the system's (T; "": the system's).
     property string theme: ""
     // The guided first game: "" until the profile says whether a game was
@@ -468,6 +548,7 @@ Window {
     choosingDeck = false
     notice = ""
     var command = { cmd: "new_game", deck: deck, stake: stake }
+    settings.milestone = 0
     if (seed !== "") command.seed_code = seed
     send(command)
     // Typed again for the next game, so that none is seeded by mistake.
@@ -627,6 +708,8 @@ Window {
     preview = null
     liveChips = 0
     liveMult = 0
+    stutterTimer.stop()
+    scoreStutters = false
     shownScore = s.score
     showMoney(s.money)
     if (leveled.length) showLevelUps(leveled)
@@ -1069,16 +1152,25 @@ Window {
       if (view && Labels.isMoney(step.effect)) coins.fly(view, moneyValue, step.effect.money)
     } else if (stepIndex === steps.length) {
       showTotal = true
-      // The blind score counts up with the total, not after it.
-      shownScore = pendingState.score
       fireHeat = Math.max(fireHeat, heatFor(scoring.total))
-      // A hand far beyond the blind shakes the screen, with a boom and the
-      // fan spinning up.
-      if (heatFor(scoring.total) >= 2) {
-        quake(heatFor(scoring.total) - 1)
-        sound("quake-" + (heatFor(scoring.total) - 1))
-      }
       stepTimer.interval = Style.ms(900)
+      var tier = milestoneFor(scoring.total)
+      if (tier > settings.milestone) {
+        // A milestone, once a game (lower tiers count as seen).
+        settings.milestone = tier
+        var wait = playMilestone(tier, pendingState.score)
+        if (wait < 0) stepTimer.stop()
+        else stepTimer.interval = wait
+      } else {
+        // The blind score counts up with the total, not after it.
+        shownScore = pendingState.score
+        // A hand far beyond the blind shakes the screen, with a boom and
+        // the fan spinning up.
+        if (heatFor(scoring.total) >= 2) {
+          quake(heatFor(scoring.total) - 1)
+          sound("quake-" + (heatFor(scoring.total) - 1))
+        }
+      }
     } else if (!changesShown && playCardChanges(scoringChanges)) {
       changesShown = true
       stepTimer.interval = cardChangesTime
@@ -1256,6 +1348,8 @@ Window {
       var k = event.key
       var digit = digitOf(event)
       if (k === Qt.Key_Q && (event.modifiers & Qt.ControlModifier)) Qt.quit()
+      // The reboot after a hand at 1000×: any key goes back to the game.
+      else if (reboot.visible) reboot.skip()
       else if (k === Qt.Key_L) root.nextLanguage()
       else if (k === Qt.Key_M && (event.modifiers & Qt.ShiftModifier)) root.toggleSounds()
       else if (k === Qt.Key_M) root.toggleMusic()
@@ -1577,7 +1671,7 @@ Window {
               spacing: Style.spacing.xs
               Caption { text: I18n.tr("Blind score") }
               // Rolls like a mechanical counter as the hand's points come in.
-              Odometer { text: Labels.number(Math.round(root.shownScore)) }
+              Odometer { text: root.scoreOverride || Labels.number(Math.round(root.shownScore)) }
             }
           }
 
@@ -2551,6 +2645,11 @@ Window {
       id: smoke
       anchors.fill: parent
     }
+    // Thermal throttling (a hand at 10× the blind).
+    HeatEdge {
+      id: heatEdge
+      anchors.fill: parent
+    }
 
     // ---- the draw pile, bottom right, beside the buttons: a click shows
     // the whole deck (P)
@@ -2681,19 +2780,21 @@ Window {
         model: root.news
         Rectangle {
           readonly property bool feat: modelData.kind === "achievement" || modelData.kind === "unlocked"
+          // A system alert (milestones), in the urgent colour.
+          readonly property bool alert: modelData.kind === "alert"
           anchors.right: parent.right
           width: newsText.implicitWidth + 2 * Style.spacing.xl
           height: newsText.implicitHeight + 2 * Style.spacing.lg
           radius: Style.cornerRadius
-          color: Qt.tint(Colors.background, Util.alpha(feat ? Colors.warm : Colors.accent, 0.15))
+          color: Qt.tint(Colors.background, Util.alpha(alert ? Colors.urgent : feat ? Colors.warm : Colors.accent, 0.15))
           border.width: Style.space(2)
-          border.color: feat ? Colors.warm : Colors.accent
+          border.color: alert ? Colors.urgent : feat ? Colors.warm : Colors.accent
           Column {
             id: newsText
             anchors.centerIn: parent
             spacing: Style.spacing.xs
             Text {
-              text: I18n.tr(modelData.kind === "achievement" ? "Achievement unlocked"
+              text: alert ? modelData.title : I18n.tr(modelData.kind === "achievement" ? "Achievement unlocked"
                 : modelData.kind === "unlocked" ? "Now in your games"
                 : modelData.kind === "music" ? "Now playing" : "New in the collection")
               color: Colors.muted
@@ -2702,7 +2803,7 @@ Window {
             }
             Text {
               text: modelData.name + (modelData.text ? " · " + modelData.text : "")
-              color: feat ? Colors.warm : Colors.foreground
+              color: alert ? Colors.urgent : feat ? Colors.warm : Colors.foreground
               font.family: Style.font.family
               font.pixelSize: Style.font.body
               font.bold: true
@@ -2747,5 +2848,24 @@ Window {
     Glossary {
       anchors.fill: parent
     }
+
+    // The kernel panic of joy (a hand at 1000× the blind), over everything.
+    Reboot {
+      id: reboot
+      anchors.fill: parent
+      onDone: {
+        if (root.scoring === null) return
+        stepTimer.interval = Style.ms(300)
+        stepTimer.start()
+      }
+    }
+  }
+
+  // The screen glitching as the score overflows (a hand at 100× the
+  // blind): all of it, so outside what it draws.
+  Glitch {
+    id: glitch
+    anchors.fill: parent
+    source: keyCatcher
   }
 }

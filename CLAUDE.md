@@ -182,6 +182,13 @@ than push the play area out.
   (about 400 ms) for those that act at every card. A new motion goes in
   `motions`, its sounds in `synth.py` (or Kenney's packs) and
   `Sounds.levels`.
+- Milestones: a single hand at 10×, 100× or 1000× the blind's target plays,
+  in place of the quake, thermal throttling (`HeatEdge`, the score climbing in
+  fits), the score overflowing (`Glitch`, through `glitch.frag`, over the
+  whole window) or a kernel panic of joy (`Reboot`, which holds the scoring
+  until it is done or skipped), with a notification (`news`, kind `alert`).
+  Each shows once a game (`settings.milestone`, back to 0 at `startGame`;
+  a higher tier counts the lower ones as seen): see `Main.playMilestone`.
 - Sizing: every size goes through `Style.space()` / `Style.fontPx()`, i.e. theme scale ×
   `Style.fit`. `Main.qml` sets `fit` so the whole UI shrinks together when the window is
   smaller than `designWidth` × `designHeight` (tiled Hyprland windows ignore the minimum

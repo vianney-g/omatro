@@ -25,6 +25,8 @@ Item {
     "glitch": 0.45, "core-dumped": 0.55, "squeak": 0.55, "heartbeat": 0.9, "pager": 0.35,
     "stable": 0.4, "fan": 0.5, "stamp": 0.9, "bisect": 0.45, "overflow": 0.45, "ding": 0.5,
     "sip": 0.6, "tick-tock": 0.5, "whoosh": 0.55,
+    // Milestones (Main.playMilestone).
+    "throttle": 0.8, "wraparound": 0.6, "reboot": 0.7,
   })
   // The chips steps climb a scale: chips-0 to chips-11.
   readonly property int chipNotes: 12
