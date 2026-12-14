@@ -8,6 +8,7 @@ pub mod collection;
 pub mod consumable;
 #[cfg(test)]
 mod docs;
+pub mod float;
 pub mod game;
 pub mod glossary;
 pub mod hand;

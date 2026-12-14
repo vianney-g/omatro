@@ -782,6 +782,7 @@ pub struct Game {
     blind: BlindKind,
     /// Blinds skipped in the current ante.
     skipped: Vec<BlindKind>,
+    #[serde(with = "crate::float")]
     score: f64,
     hands_left: u32,
     discards_left: u32,
@@ -881,7 +882,7 @@ pub struct Game {
     #[serde(default)]
     won: bool,
     /// The best score of a hand this game.
-    #[serde(default)]
+    #[serde(default, with = "crate::float")]
     best_hand: f64,
     /// What happened since the session last looked.
     #[serde(skip)]
@@ -6533,5 +6534,20 @@ mod tests {
         game.sell(0).unwrap();
         assert_eq!(game.jokers.len(), 5);
         assert!(game.jokers.len() <= game.joker_slots());
+    }
+
+    // Endless mode may push a score or a joker past f64::MAX: the saved
+    // game still reads back (serde_json alone would write null and fail).
+    #[test]
+    fn a_game_past_f64_saves_and_resumes() {
+        let mut game = Game::new(7, vec![Joker::IntegerOverflow]);
+        game.score = f64::INFINITY;
+        game.best_hand = f64::INFINITY;
+        game.jokers[0].counter = f64::INFINITY;
+        let text = serde_json::to_string(&game).unwrap();
+        let back: Game = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.score, f64::INFINITY);
+        assert_eq!(back.best_hand, f64::INFINITY);
+        assert_eq!(back.jokers[0].counter, f64::INFINITY);
     }
 }

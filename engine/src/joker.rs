@@ -1705,6 +1705,7 @@ pub struct OwnedJoker {
     pub joker: Joker,
     pub edition: Option<Edition>,
     /// The grown value of jokers that scale (mult, chips or ×mult).
+    #[serde(with = "crate::float")]
     pub counter: f64,
     /// Added to the sell value (Vintage ThinkPad).
     pub sell_bonus: u32,

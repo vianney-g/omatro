@@ -37,7 +37,7 @@ pub struct Stats {
     pub hands_played: u64,
     #[serde(default)]
     pub jokers_sold: u64,
-    #[serde(default)]
+    #[serde(default, with = "crate::float")]
     pub best_hand: f64,
     /// Games left for a new one before their end.
     #[serde(default)]
@@ -94,7 +94,7 @@ pub struct GameRecord {
     /// The boss whose blind ended the game.
     #[serde(default)]
     pub lost_to: Option<String>,
-    #[serde(default)]
+    #[serde(default, with = "crate::float")]
     pub best_hand: f64,
     /// The hand type played most.
     #[serde(default)]
