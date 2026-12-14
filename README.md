@@ -68,6 +68,8 @@ omatro
 make run       # or build and run without installing
 ```
 
+`omatro --version` tells which version is installed.
+
 ## How a game goes
 
 ### Blinds

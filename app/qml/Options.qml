@@ -3,7 +3,7 @@ import omatro
 
 // Settings (O, from anywhere): language, music and sound volumes, the
 // theme (the system's, or one of the game's), the wallpaper, the speed of the animations, the guide (shown again); then every
-// key of the game.
+// key of the game, and the version.
 Rectangle {
   id: root
 
@@ -231,6 +231,13 @@ Rectangle {
           KeySection { section: root.keys[2] }
           KeySection { section: root.keys[4] }
         }
+      }
+
+      // The version, set by main.rs from Cargo.toml (also: omatro --version).
+      Label {
+        text: "omatro " + Qt.application.version
+        color: Colors.muted
+        font.pixelSize: Style.font.caption
       }
     }
   }
