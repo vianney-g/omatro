@@ -303,3 +303,135 @@ random.seed(41)
 write("bang-1", bang(0.4, 2.0))
 random.seed(42)
 write("bang-2", mix((0, bang(0.5, 3.5)), (0.06, [0.35 * v for v in ricochet(0.45)])))
+
+# Jokers' personalities: each joker that acts its own way (Main.jokerAct)
+# has its sound, short enough for one that acts at every card.
+
+
+def noise_band(seconds, f0, f1, q=0.3, env=None):
+    """Noise through a band-pass sweeping from f0 to f1; `env(x)` shapes it."""
+    out, low, band = [], 0.0, 0.0
+    n = int(seconds * RATE)
+    for i in range(n):
+        x = i / n
+        f = f0 * (f1 / f0) ** x
+        k = 2 * math.sin(math.pi * min(f, RATE / 6) / RATE)
+        low += k * band
+        band += k * (random.uniform(-1, 1) - low - q * band)
+        out.append(band * (env(x) if env else 1.0))
+    peak = max(1e-9, max(abs(v) for v in out))
+    return [v / peak for v in out]
+
+
+def crushed(seconds, steps, hold=12, bits=3):
+    """A square buzz jumping between pitches, sample-held and bit-crushed."""
+    out, phase, held = [], 0.0, 0.0
+    n = int(seconds * RATE)
+    f = random.choice(steps)
+    levels = 2 ** bits
+    for i in range(n):
+        if i % int(0.035 * RATE) == 0:
+            f = random.choice(steps)
+        phase += 2 * math.pi * f / RATE
+        if i % hold == 0:
+            v = 1.0 if math.sin(phase) >= 0 else -1.0
+            v += 0.5 * math.sin(3 * phase)
+            held = round(v * levels / 2) / (levels / 2)
+        out.append(held * min(1.0, (n - i) / (0.02 * RATE)))
+    return out
+
+
+def thump(seconds, f0, f1, decay):
+    out, phase = [], 0.0
+    for i in range(int(seconds * RATE)):
+        t = i / RATE
+        f = f1 + (f0 - f1) * math.exp(-t * 30)
+        phase += 2 * math.pi * f / RATE
+        out.append(math.sin(phase) * min(1.0, t / 0.002) * math.exp(-decay * t))
+    return out
+
+
+def click(seconds=0.02, decay=300):
+    return [random.uniform(-1, 1) * math.exp(-decay * i / RATE) for i in range(int(seconds * RATE))]
+
+
+# Segfault: a glitch; at +0, the glitch then the process falling dead.
+random.seed(51)
+write("glitch", crushed(0.28, [220, 330, 880, 1760, 440, 2640]))
+random.seed(52)
+write("core-dumped", mix((0, crushed(0.2, [880, 1760, 2640])),
+                         (0.2, [0.8 * v for v in sweep(400, 40, 0.35, decay=6)])))
+
+# Rubber Duck: a squeak, up and down, nasal.
+def squeak(seconds):
+    out, phase = [], 0.0
+    n = int(seconds * RATE)
+    for i in range(n):
+        x = i / n
+        f = 950 + 650 * math.sin(math.pi * min(1.0, x * 1.4)) + 30 * math.sin(2 * math.pi * 40 * i / RATE)
+        phase += 2 * math.pi * f / RATE
+        v = math.sin(phase) + 0.5 * math.sin(2 * phase) + 0.3 * math.sin(3 * phase)
+        out.append(math.tanh(1.5 * v) * math.sin(math.pi * x) ** 0.5)
+    return out
+
+
+random.seed(53)
+write("squeak", squeak(0.24))
+
+# Heartbleed: boom-boom.
+write("heartbeat", mix((0, [0.7 * v for v in thump(0.2, 90, 45, 18)]), (0.17, thump(0.3, 100, 42, 12))))
+
+# Friday Deploy: the on-call pager, three urgent double beeps.
+pager = []
+for k in range(3):
+    pager.append((k * 0.16, tone(1950, 0.06, decay=4, wave_shape="square")))
+    pager.append((k * 0.16 + 0.07, tone(1550, 0.06, decay=4, wave_shape="square")))
+write("pager", mix(*pager))
+
+# Stable Release: a soft, perfectly boring "ok".
+write("stable", mix((0, tone(note(67), 0.35, decay=9)), (0.09, tone(note(72), 0.4, decay=8))))
+
+# Quad Core: the fans spinning up.
+random.seed(54)
+write("fan", fan(0.45, 350, 1600, rise=0.5))
+
+# Code Review: a rubber stamp, a dull knock on paper.
+random.seed(55)
+write("stamp", mix((0, thump(0.15, 220, 90, 30)), (0, [0.6 * v for v in click(0.05, 120)])))
+
+# Git Bisect: good, bad, good… the pitches closing in, then found.
+bisect = []
+for k, (n, t) in enumerate([(84, 0), (72, 0.07), (81, 0.13), (75, 0.18), (79, 0.22), (77, 0.255)]):
+    bisect.append((t, tone(note(n), 0.06, decay=30, wave_shape="square")))
+bisect.append((0.3, tone(note(89), 0.2, decay=14, wave_shape="bell")))
+write("bisect", mix(*[(t, [0.5 * v for v in s]) for t, s in bisect]))
+
+# Integer Overflow: a counter ticking ever faster, then wrapping round.
+random.seed(56)
+overflow, t, gap = [], 0.0, 0.05
+while t < 0.28:
+    overflow.append((t, [0.6 * v for v in tone(1800 + 4000 * t, 0.015, decay=200, wave_shape="square")]))
+    t += gap
+    gap = max(0.012, gap * 0.8)
+overflow.append((t, sweep(2600, 180, 0.18, decay=10)))
+write("overflow", mix(*overflow))
+
+# DHH: a bell, sure of itself.
+write("ding", mix((0, tone(note(76), 0.5, decay=6, wave_shape="bell")),
+                  (0.1, tone(note(83), 0.6, decay=5, wave_shape="bell"))))
+
+# Espresso Shot: a quick sip.
+random.seed(57)
+write("sip", noise_band(0.3, 500, 1800, q=0.15,
+                        env=lambda x: math.sin(math.pi * x) * (0.6 + 0.4 * math.sin(2 * math.pi * 14 * x))))
+
+# Cron Job: tick, tock.
+random.seed(58)
+write("tick-tock", mix((0, tone(2600, 0.04, decay=120, wave_shape="bell")),
+                       (0, [0.3 * v for v in click()]),
+                       (0.2, tone(1700, 0.05, decay=100, wave_shape="bell")),
+                       (0.2, [0.3 * v for v in click()])))
+
+# ThePrimeagen: whoosh.
+random.seed(59)
+write("whoosh", noise_band(0.3, 300, 3500, q=0.4, env=lambda x: math.sin(math.pi * x) ** 2))

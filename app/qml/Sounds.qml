@@ -21,6 +21,10 @@ Item {
     "use": 0.5, "merge": 0.7, "achievement": 0.7, "found": 0.7, "error": 0.5,
     "card-break": 0.6, "card-change": 0.5, "quake-1": 0.8, "quake-2": 0.8,
     "overheat": 0.5, "magic-smoke": 0.8, "bang-1": 0.6, "bang-2": 1,
+    // Jokers' personalities (Main.jokerAct).
+    "glitch": 0.45, "core-dumped": 0.55, "squeak": 0.55, "heartbeat": 0.9, "pager": 0.35,
+    "stable": 0.4, "fan": 0.5, "stamp": 0.9, "bisect": 0.45, "overflow": 0.45, "ding": 0.5,
+    "sip": 0.6, "tick-tock": 0.5, "whoosh": 0.55,
   })
   // The chips steps climb a scale: chips-0 to chips-11.
   readonly property int chipNotes: 12

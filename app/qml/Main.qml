@@ -1039,30 +1039,31 @@ Window {
       liveChips = step.chips
       liveMult = step.mult
       if (Labels.isMoney(step.effect)) showMoney(Math.round(shownMoney) + step.effect.money)
-      // The counters react: chips and mult pulse with sparks, ×mult shakes.
-      var e = step.effect
-      if (Labels.isChips(e)) { chipsCounter.pulse(); sparks.burst(chipsCounter, "chips"); chipSound() }
-      else if (e.mult !== undefined) { multCounter.pulse(); sparks.burst(multCounter, "mult"); sound("mult") }
-      else if (e.x_mult !== undefined) { multCounter.pulse(); multCounter.shake(); sparks.burst(multCounter, "warm"); sound("x-mult") }
-      else if (Labels.isMoney(e)) sound("money")
-      else if (e === "debuffed") sound("debuffed")
-      else if (e === "balance") { chipsCounter.pulse(); multCounter.pulse() }
-      fireHeat = Math.max(fireHeat, heatFor(step.chips * step.mult))
       var color = step.effect === "debuffed" ? Colors.muted
         : step.effect === "again" ? Colors.foreground
         : Labels.isChips(step.effect) || Labels.isMoney(step.effect) ? Colors.accent : Colors.urgent
+      // A joker acting its own way, with its own sound in place of the
+      // counter's.
+      var persona = step.source.kind === "joker" ? jokerAct(step, Labels.effect(step.effect), color) : null
+      var heard = persona && persona.sound ? function() {} : sound
+      if (persona && persona.sound) sound(persona.sound)
+      // The counters react: chips and mult pulse with sparks, ×mult shakes.
+      var e = step.effect
+      if (Labels.isChips(e)) { chipsCounter.pulse(); sparks.burst(chipsCounter, "chips"); if (!persona) chipSound() }
+      else if (e.mult !== undefined) { multCounter.pulse(); sparks.burst(multCounter, "mult"); heard("mult") }
+      else if (e.x_mult !== undefined) { multCounter.pulse(); multCounter.shake(); sparks.burst(multCounter, "warm"); heard("x-mult") }
+      else if (Labels.isMoney(e)) heard("money")
+      else if (e === "debuffed") heard("debuffed")
+      else if (e === "balance") { chipsCounter.pulse(); multCounter.pulse() }
+      fireHeat = Math.max(fireHeat, heatFor(step.chips * step.mult))
       var view = step.source.kind === "card" ? tableRepeater.itemAt(step.source.index)
         : step.source.kind === "held" ? handRepeater.itemAt(step.source.index)
         : step.source.kind === "joker" ? jokerRepeater.itemAt(step.source.index)
         : null
       if (step.effect === "balance") notice = I18n.tr("Hyprland Dwindle balanced chips and mult")
-      var act = step.source.kind === "joker" ? jokerAct(step) : null
-      if (act) {
-        sound(act.sound)
-        if (view) {
-          view.react(act.motion, act.text, act.color)
-          if (act.sparks) sparks.burst(view, act.sparks, 18)
-        }
+      if (persona && view) {
+        view.react(persona.motion, persona.text, persona.color)
+        if (persona.sparks) sparks.burst(view, persona.sparks, 18)
       } else if (view) view.flash(Labels.effect(step.effect), color, step.effect)
       // Money flies from what pays.
       if (view && Labels.isMoney(step.effect)) coins.fly(view, moneyValue, step.effect.money)
@@ -1102,12 +1103,30 @@ Window {
   }
 
   // ---- jokers' personalities: a joker acting its own way rather than
-  // with the plain flash. { text, color, sound, motion (JokerView.react),
-  // sparks (their kind) }, or null.
+  // with the plain flash. jokerAct gives { text, color, sound, motion
+  // (JokerView.react), sparks (their kind) } for a step the joker is the
+  // source of, from what the flash would show (`text`, `color`), or null.
+  // The text stays when it tells something (a number).
+  readonly property var personalities: ({
+    segfault: { motion: "glitch", sound: "glitch" },
+    rubber_duck: { motion: "squeak", sound: "squeak" },
+    heartbleed: { motion: "heartbeat", sound: "heartbeat" },
+    friday_deploy: { motion: "alarm", sound: "pager" },
+    stable_release: { motion: "nod", sound: "stable" },
+    quad_core: { motion: "vibrate", sound: "fan" },
+    code_review: { motion: "stamp", sound: "stamp" },
+    git_bisect: { motion: "bisect", sound: "bisect" },
+    integer_overflow: { motion: "spin", sound: "overflow" },
+    dhh: { motion: "proud", sound: "ding" },
+    espresso_shot: { motion: "jitter", sound: "sip" },
+    cron_job: { motion: "pendulum", sound: "tick-tock" },
+    the_primeagen: { motion: "dash", sound: "whoosh" },
+  })
   property int bangs: 0
-  function jokerAct(step) {
+  function jokerAct(step, text, color) {
     var joker = game ? game.jokers[step.source.index] : null
     if (!joker) return null
+    var act = { text: text, color: color }
     switch (joker.id) {
     case "bang_bang":
       // Each retrigger a shot, the second louder.
@@ -1115,8 +1134,19 @@ Window {
       bangs++
       return { text: I18n.tr("Bang!"), color: Colors.warm, sound: "bang-" + Math.min(bangs, 2),
                motion: "recoil", sparks: "warm" }
+    case "segfault":
+      if (step.effect.mult === 0) return { text: I18n.tr("core dumped"), color: Colors.muted,
+                                           sound: "core-dumped", motion: "glitch" }
+      break
+    case "code_review":
+      act.text = text + "\n" + I18n.tr("LGTM")
+      break
     }
-    return null
+    var p = personalities[joker.id]
+    if (!p) return null
+    act.motion = p.motion
+    act.sound = p.sound
+    return act
   }
 
   Timer {

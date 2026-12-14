@@ -175,9 +175,13 @@ than push the play area out.
   screen never shakes (`quake`) and jokers act with the plain flash. A joker may
   act after its personality rather than flash: `Main.jokerAct` gives, for a
   scoring step it is the source of, its text, sound, sparks and motion, which
-  `JokerView.react` plays (Bang Bang's `recoil`). Jokers keep still at rest:
-  they move only as they act. A new motion goes in `react`, its sounds in
-  `synth.py` (or Kenney's packs) and `Sounds.levels`.
+  `JokerView.react` plays (`motions`: Bang Bang's `recoil`, Segfault's
+  `glitch`…); `Main.personalities` lists the plain ones. Its sound replaces
+  the counter's; its text stays the effect's when that tells a number.
+  Jokers keep still at rest: they move only as they act, each motion short
+  (about 400 ms) for those that act at every card. A new motion goes in
+  `motions`, its sounds in `synth.py` (or Kenney's packs) and
+  `Sounds.levels`.
 - Sizing: every size goes through `Style.space()` / `Style.fontPx()`, i.e. theme scale ×
   `Style.fit`. `Main.qml` sets `fit` so the whole UI shrinks together when the window is
   smaller than `designWidth` × `designHeight` (tiled Hyprland windows ignore the minimum
