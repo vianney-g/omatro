@@ -85,7 +85,8 @@ The game is played in antes of three blinds: small, big and boss.
   the blind: cards that don't score, cards dealt face down, hands it refuses, a bigger
   target…
 - Beating the boss of ante 8 wins the game. You may then go on in endless mode, where
-  targets explode.
+  targets explode, until ante 39 (sooner at higher levels): its targets are past the
+  largest number the game can count, and the game is finished.
 
 ### Hands and cards
 
@@ -190,7 +191,7 @@ The settings (T) can force one of the themes it comes with:
 
 - The game in progress is saved after every move, in `~/.local/state/omatro/save.json`
   (`$XDG_STATE_HOME` if set). Quit whenever you like: the next start offers to resume.
-- A lost game is removed.
+- A lost or finished game is removed.
 - Updates keep both the game in progress and the profile.
 - A file the game can't read is set aside (`save.json.<seconds>.bak`), never deleted.
 

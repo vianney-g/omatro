@@ -224,6 +224,7 @@ impl Bot {
             && command["cmd"] != "preview"
             && self.out.steps % RESUME_EVERY == 0
             && self.state["phase"] != "lost"
+            && self.state["phase"] != "finished"
         {
             self.resume_elsewhere(&command);
         }
@@ -1216,6 +1217,8 @@ impl Bot {
                 }
                 "shop" => self.shop(),
                 "pack" => self.open_pack(),
+                // Endless mode ran out of numbers.
+                "finished" => break,
                 "lost" => {
                     if self.state["blind"] == "boss" {
                         self.out.lost_to = self.state["boss"]["id"].as_str().map(String::from);

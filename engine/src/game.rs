@@ -45,6 +45,10 @@ pub enum Phase {
     /// A pack bought in the shop is open: pick its cards, or skip.
     Pack,
     Lost,
+    /// Endless mode ran out of numbers: the next ante's target is past the
+    /// largest `f64` (ante 39, sooner at higher difficulty levels). The
+    /// game is over, and finished.
+    Finished,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -742,6 +746,8 @@ pub enum Event {
     GameOver {
         won: bool,
     },
+    /// The game reached the end of numbers (Phase::Finished).
+    Finished,
 }
 
 /// The whole game, saved as it is (`Session` writes it after each command):
@@ -1003,9 +1009,9 @@ impl Game {
         game
     }
 
-    /// The game is lost: nothing left to resume.
+    /// The game is lost or finished: nothing left to resume.
     pub fn is_over(&self) -> bool {
-        self.phase == Phase::Lost
+        matches!(self.phase, Phase::Lost | Phase::Finished)
     }
 
     /// Keeps these hidden jokers out of the game (not unlocked yet).
@@ -1953,6 +1959,16 @@ impl Game {
                 self.roll_voucher();
                 self.roll_blind_tags();
                 self.boss_rerolled = false;
+                // Past the largest number, a blind can't be beaten: the end.
+                if BlindKind::ALL
+                    .iter()
+                    .any(|&k| !self.target_of(k).is_finite())
+                {
+                    self.hand.clear();
+                    self.phase = Phase::Finished;
+                    self.events.push(Event::Finished);
+                    return;
+                }
             }
         }
         self.await_blind();
@@ -3070,7 +3086,7 @@ impl Game {
     /// in the boss blind, disables the boss; any sale unlocks The Vendor Lock-in).
     pub fn sell(&mut self, index: usize) -> Result<(), GameError> {
         // At any time (in a pack: to make room for the joker picked).
-        if self.phase == Phase::Lost {
+        if self.is_over() {
             return Err(GameError::NotPlaying);
         }
         if index >= self.jokers.len() {
@@ -3371,7 +3387,7 @@ impl Game {
     /// Uses a consumable from the clipboard, at any time but after a loss;
     /// commands that change cards need them selected in the hand (`cards`).
     pub fn use_consumable(&mut self, index: usize, cards: &[usize]) -> Result<(), GameError> {
-        if self.phase == Phase::Lost {
+        if self.is_over() {
             return Err(GameError::NotPlaying);
         }
         let consumable = self.consumable(index)?;
@@ -3619,7 +3635,7 @@ impl Game {
     }
 
     pub fn sell_consumable(&mut self, index: usize) -> Result<(), GameError> {
-        if self.phase == Phase::Lost {
+        if self.is_over() {
             return Err(GameError::NotPlaying);
         }
         self.consumable(index)?;
@@ -4037,7 +4053,7 @@ impl Game {
             match self.phase {
                 Phase::BlindSelect => BlindStatus::Select,
                 Phase::Won | Phase::Shop | Phase::Pack => BlindStatus::Defeated,
-                Phase::Playing | Phase::Lost => BlindStatus::Current,
+                Phase::Playing | Phase::Lost | Phase::Finished => BlindStatus::Current,
             }
         } else {
             BlindStatus::Upcoming
@@ -4133,7 +4149,9 @@ impl Game {
             remaining: {
                 let mut cards = match self.phase {
                     Phase::Playing | Phase::Won | Phase::Lost => self.draw_pile.clone(),
-                    Phase::BlindSelect | Phase::Shop | Phase::Pack => self.deck.clone(),
+                    Phase::BlindSelect | Phase::Shop | Phase::Pack | Phase::Finished => {
+                        self.deck.clone()
+                    }
                 };
                 cards.sort_by_key(|c| (c.suit as u8, std::cmp::Reverse(c.rank)));
                 cards
@@ -6538,6 +6556,27 @@ mod tests {
 
     // Endless mode may push a score or a joker past f64::MAX: the saved
     // game still reads back (serde_json alone would write null and fail).
+    #[test]
+    fn endless_mode_ends_where_numbers_run_out() {
+        // Leaving the shop after a boss: ante 38 is still played…
+        let mut game = Game::new(7, vec![]);
+        game.ante = 37;
+        game.blind = BlindKind::Boss;
+        game.phase = Phase::Shop;
+        game.next_blind().unwrap();
+        assert_eq!((game.ante, game.phase), (38, Phase::BlindSelect));
+        // …but ante 39's targets are past the largest number: the end.
+        game.blind = BlindKind::Boss;
+        game.phase = Phase::Shop;
+        game.take_events();
+        game.next_blind().unwrap();
+        assert_eq!((game.ante, game.phase), (39, Phase::Finished));
+        assert!(game.is_over());
+        assert_eq!(game.take_events(), vec![Event::Finished]);
+        assert_eq!(game.select_blind(), Err(GameError::NotSelecting));
+        assert_eq!(game.sell_consumable(0), Err(GameError::NotPlaying));
+    }
+
     #[test]
     fn a_game_past_f64_saves_and_resumes() {
         let mut game = Game::new(7, vec![Joker::IntegerOverflow]);

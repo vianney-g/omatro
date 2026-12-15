@@ -21,6 +21,7 @@ pub enum Achievement {
     EverythingMustGo,
     SunkCost,
     LongTermSupport,
+    OutOfBits,
     Rtfm,
     Collector,
     NothingLeftToInstall,
@@ -38,7 +39,7 @@ pub enum Count {
 pub const BARE_METAL_JOKERS: usize = 2;
 
 impl Achievement {
-    pub const ALL: [Achievement; 15] = [
+    pub const ALL: [Achievement; 16] = [
         Achievement::HelloWorld,
         Achievement::ItsNotAPhase,
         Achievement::DuplicateDetected,
@@ -51,6 +52,7 @@ impl Achievement {
         Achievement::EverythingMustGo,
         Achievement::SunkCost,
         Achievement::LongTermSupport,
+        Achievement::OutOfBits,
         Achievement::Rtfm,
         Achievement::Collector,
         Achievement::NothingLeftToInstall,
@@ -70,6 +72,7 @@ impl Achievement {
             Achievement::EverythingMustGo => "Everything Must Go",
             Achievement::SunkCost => "Sunk Cost",
             Achievement::LongTermSupport => "Long-Term Support",
+            Achievement::OutOfBits => "Out of Bits",
             Achievement::Rtfm => "RTFM",
             Achievement::Collector => "Collector",
             Achievement::NothingLeftToInstall => "Nothing Left to Install",
@@ -91,6 +94,7 @@ impl Achievement {
             Achievement::EverythingMustGo => "Sell 50 jokers",
             Achievement::SunkCost => "Reroll 10 times in one shop",
             Achievement::LongTermSupport => "Reach ante 12",
+            Achievement::OutOfBits => "Finish a game at ante 39, where numbers run out",
             Achievement::Rtfm => "Open the collection",
             Achievement::Collector => "Find 100 things for the collection",
             Achievement::NothingLeftToInstall => "Find everything in the collection",
@@ -111,6 +115,7 @@ impl Achievement {
             Achievement::EverythingMustGo => "Even Fork had a price.",
             Achievement::SunkCost => "One more reroll. Just one.",
             Achievement::LongTermSupport => "Rolling release, rolling ante.",
+            Achievement::OutOfBits => "Nothing left to count. GG.",
             Achievement::Rtfm => "You actually read the manual.",
             Achievement::Collector => "Gotta pacman -S them all.",
             Achievement::NothingLeftToInstall => "Nothing left to install.",

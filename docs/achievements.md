@@ -23,6 +23,7 @@ counts for no achievement.
 | `everything_must_go` | Everything Must Go | Sell 50 jokers |  | *Even Fork had a price.* |
 | `sunk_cost` | Sunk Cost | Reroll 10 times in one shop |  | *One more reroll. Just one.* |
 | `long_term_support` | Long-Term Support | Reach ante 12 |  | *Rolling release, rolling ante.* |
+| `out_of_bits` | Out of Bits | Finish a game at ante 39, where numbers run out |  | *Nothing left to count. GG.* |
 | `rtfm` | RTFM | Open the collection |  | *You actually read the manual.* |
 | `collector` | Collector | Find 100 things for the collection |  | *Gotta pacman -S them all.* |
 | `nothing_left_to_install` | Nothing Left to Install | Find everything in the collection |  | *Nothing left to install.* |

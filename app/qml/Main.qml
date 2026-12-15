@@ -277,7 +277,10 @@ Window {
   readonly property bool shopping: game !== null && game.phase === "shop" && !busy
   readonly property bool choosing: game !== null && game.phase === "blind_select"
   // Jokers can be sold or moved at any time, until the game is lost.
-  readonly property bool jokerControls: game !== null && game.phase !== "lost"
+  // The game is lost, or finished (endless mode out of numbers): nothing
+  // more to do in it.
+  readonly property bool over: game !== null && (game.phase === "lost" || game.phase === "finished")
+  readonly property bool jokerControls: game !== null && !over
   readonly property bool jokersEditable: jokerControls && !busy
   // A pack is open; coreutils packs draw a hand to select cards from.
   readonly property bool inPack: game !== null && game.phase === "pack"
@@ -304,6 +307,9 @@ Window {
   // The game won: confetti rain.
   readonly property bool victoryShown: game !== null && game.phase === "won" && game.victory && !busy
   onVictoryShownChanged: if (victoryShown) confetti.start()
+  // Endless mode ran out of numbers: the game is finished, confetti again.
+  readonly property bool finishedShown: game !== null && game.phase === "finished" && !busy
+  onFinishedShownChanged: if (finishedShown) confetti.start()
 
   // The whole screen shakes for a moment: `strength` 1 (a jolt) to 3 (an
   // earthquake), 2 by default.
@@ -328,7 +334,7 @@ Window {
     }
   }
   // The ante's boss is still ahead, or being played.
-  readonly property bool upcomingBoss: game !== null && game.phase !== "lost"
+  readonly property bool upcomingBoss: game !== null && !over
     && game.blinds.some(function(b) { return b.kind === "boss" && b.status !== "defeated" })
   readonly property var faceDownIds: game ? game.hand.filter(function(c, i) { return game.face_down[i] })
     .map(function(c) { return c.id }) : []
@@ -804,6 +810,7 @@ Window {
     if (to.phase === "playing" && from.phase === "blind_select") sound(to.blind === "boss" ? "boss" : "deal")
     else if (to.phase === "won") sound(to.victory ? "victory" : "blind-won")
     else if (to.phase === "lost") sound("game-over")
+    else if (to.phase === "finished") sound("victory")
     else if (to.phase === "shop" && from.phase === "won") sound("cash-out")
     else if (to.phase === "pack") sound("pack")
   }
@@ -875,7 +882,7 @@ Window {
       send({ cmd: "cash_out" })
     }
     else if (game.phase === "shop") send({ cmd: "next_blind" })
-    else if (game.phase === "lost") newGame()
+    else if (over) newGame()
     else play()
   }
 
@@ -934,7 +941,7 @@ Window {
   // Whether a consumable can be used now: commands that change cards need
   // the right number of them selected, during a blind.
   function canUse(c) {
-    if (busy || !game || game.phase === "lost") return false
+    if (busy || !game || over) return false
     if (c.needs_hand && !selecting) return false
     if (c.max_cards === 0) return true
     return selected.length >= c.min_cards && selected.length <= c.max_cards
@@ -1033,7 +1040,7 @@ Window {
     sell(jokerRow.pinned)
   }
   function sellConsumable(i) {
-    if (busy || !game || game.phase === "lost" || i >= game.consumables.length) return
+    if (busy || !game || over || i >= game.consumables.length) return
     act({ cmd: "sell_consumable", index: i }, "sell")
   }
   // Moves a joker (Fork copies its right neighbour); a pinned joker stays
@@ -1407,8 +1414,8 @@ Window {
         else if (k === Qt.Key_C && (event.modifiers & Qt.ControlModifier)) fastFetch.copySeed()
         else return
       }
-      else if (k === Qt.Key_C && (event.modifiers & Qt.ControlModifier) && root.game !== null && root.game.phase === "lost")
-        kernelPanic.copySeed()
+      else if (k === Qt.Key_C && (event.modifiers & Qt.ControlModifier) && root.over)
+        root.game.phase === "lost" ? kernelPanic.copySeed() : outOfBits.copySeed()
       else if (digit >= 0 && (event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier))
         root.sellConsumable(digit)
       else if (digit >= 0 && (event.modifiers & Qt.ControlModifier))
@@ -1937,7 +1944,7 @@ Window {
                       id: sellButton
                       compact: true
                       text: Labels.money(modelData.sell_value)
-                      enabled: !root.busy && root.game.phase !== "lost"
+                      enabled: !root.busy && !root.over
                       onClicked: root.sellConsumable(index)
                     }
                   }
@@ -2621,6 +2628,15 @@ Window {
       onVisibleChanged: if (visible) root.quake(1)
     }
 
+    // ---- the end of endless mode: out of numbers
+    OutOfBits {
+      id: outOfBits
+      anchors.fill: parent
+      visible: root.finishedShown
+      game: root.game
+      onNewGame: root.confirm()
+    }
+
     // ---- coins flying to the money, over the panels
     Coins {
       id: coins
@@ -2729,7 +2745,7 @@ Window {
       stakes: root.stakes
       message: root.saveProblem
       canCancel: root.game !== null
-      ongoingAnte: root.game !== null && root.game.phase !== "lost" ? root.game.ante : 0
+      ongoingAnte: root.game !== null && !root.over ? root.game.ante : 0
       onStart: function(deck, stake, seed) { root.startGame(deck, stake, seed) }
       onSeedDone: keyCatcher.forceActiveFocus()
       onCancel: root.choosingDeck = false

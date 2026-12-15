@@ -476,6 +476,13 @@ impl Profile {
                     }
                 }
                 Event::GameOver { won: false } => self.record(game, Outcome::Lost),
+                // The end of numbers, long past the win at the winning ante:
+                // as for a loss in endless mode, the game's record (won)
+                // only moves up to this ante.
+                Event::Finished => {
+                    self.record(game, Outcome::Lost);
+                    self.achieve(Achievement::OutOfBits, &mut news);
+                }
             }
         }
         for item in game.owned_items() {
@@ -670,6 +677,22 @@ mod tests {
         assert_eq!((profile.stats.games_won, profile.stats.games_lost), (1, 1));
         assert_eq!(profile.stats.streak, 1);
         assert_eq!(profile.stats.decks.get("plain").map(|d| d.won), Some(1));
+    }
+
+    #[test]
+    fn the_end_of_numbers_finishes_a_won_game() {
+        let mut profile = Profile::default();
+        let mut game = Game::new(4, vec![]);
+        game.won_for_tests();
+        profile.observe(&mut game);
+        game.events_for_tests(vec![Event::Finished]);
+        let news = profile.observe(&mut game);
+        assert!(profile.is_done(Achievement::OutOfBits));
+        assert!(news.iter().any(|n| n.name == "Out of Bits"));
+        // Still one game, won.
+        assert_eq!(profile.history().len(), 1);
+        assert_eq!(profile.history()[0].outcome, Outcome::Won);
+        assert_eq!((profile.stats.games_won, profile.stats.games_lost), (1, 0));
     }
 
     #[test]

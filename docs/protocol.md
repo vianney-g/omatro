@@ -53,7 +53,7 @@ printf '%s\n' '{"cmd":"new_game","seed":42}' '{"cmd":"play","cards":[0,1]}' | ca
   drew; `face_down`, `debuffed` and `forced` follow the hand's cards), `remaining` (cards left to draw, or the whole deck between
   blinds), `deck` (the whole deck, sorted the same way), `deck_size`, `sort_by` (`rank` or `suit`), `hands` (each hand type's `level`, `chips`, `mult` and `played`
   count; secret hands only once played), `phase` = `blind_select` / `playing` / `won` / `shop` /
-  `pack` / `lost`, `victory` (the winning ante's boss was just beaten), hand, `hand_size`,
+  `pack` / `lost` / `finished` (endless mode reached targets past the largest number), `victory` (the winning ante's boss was just beaten), hand, `hand_size`,
   jokers (`id`, `name`, `description`, `quip`, `rarity`, `edition`, `price`,
   `sell_value`, `bonus` for what a growing joker gives now, `current` for what a Fork
   copies), `max_jokers`, `jokers_hidden`, `disabled_joker`, `vouchers` merged, `vouchers_for_sale` (in

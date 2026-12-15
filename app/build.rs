@@ -351,6 +351,7 @@ fn main() {
         QmlFile::from("qml/EditionLayer.qml"),
         QmlFile::from("qml/Odometer.qml"),
         QmlFile::from("qml/KernelPanic.qml"),
+        QmlFile::from("qml/OutOfBits.qml"),
         QmlFile::from("qml/Confetti.qml"),
         QmlFile::from("qml/Coins.qml"),
         QmlFile::from("qml/SealMark.qml"),

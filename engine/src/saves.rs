@@ -290,7 +290,9 @@ mod tests {
                     crate::game::Phase::Won => json!({"cmd": "cash_out"}),
                     crate::game::Phase::Shop => json!({"cmd": "next_blind"}),
                     crate::game::Phase::Pack => json!({"cmd": "skip_pack"}),
-                    crate::game::Phase::Lost => panic!("{name}: lost games aren't saved"),
+                    crate::game::Phase::Lost | crate::game::Phase::Finished => {
+                        panic!("{name}: games over aren't saved")
+                    }
                 };
                 send(&mut s, next);
                 let _ = std::fs::remove_file(&tmp);

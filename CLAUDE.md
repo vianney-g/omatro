@@ -54,7 +54,10 @@ A Cargo workspace with two crates:
   holds the state and the phases `blind_select` → `playing` → `won` → `shop` →
   `blind_select` (or `lost`); `blind.rs` has the antes (small, big, boss blinds), their
   targets and the endless-mode formula. Scores are `f64`, as endless targets outgrow
-  integers.
+  integers: a field of the save or the profile that may pass `f64::MAX` takes
+  `#[serde(with = "crate::float")]` (JSON has no infinity). Where a next ante's
+  target would be infinite (ante 39), `advance` ends the game: phase
+  `finished`, shown by `OutOfBits.qml`.
   `hand.rs` recognizes the poker hand (including three secret hands that need
   duplicate cards) and holds the hand levels (`HandLevels`); `Game` keeps the whole
   `deck` for the game and a `draw_pile` per blind, `score.rs` scores it as a list of `steps` that the
