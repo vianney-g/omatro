@@ -27,6 +27,8 @@ Item {
     "sip": 0.6, "tick-tock": 0.5, "whoosh": 0.55,
     "train": 0.5, "shutter": 0.9, "zap": 0.5, "low-battery": 0.4, "not-found": 0.35,
     "nudge": 0.6, "echo": 0.55, "clash": 0.85,
+    "split": 0.45, "switch": 1, "snap": 0.75, "service": 0.3, "keypress": 0.8, "can": 0.75,
+    "hype": 0.3, "bitflip": 0.3,
     // Milestones (Main.playMilestone).
     "throttle": 0.8, "wraparound": 0.6, "reboot": 0.7,
   })

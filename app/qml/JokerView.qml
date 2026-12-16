@@ -88,7 +88,8 @@ Item {
   // `motion` names one of `motions`. Sober effects, or a motion it doesn't
   // know, give the plain flash.
   function react(motion, text, color) {
-    var anim = motions[motion]
+    // Drawn, Hype Cycle's balloon rises alone.
+    var anim = motion === "hype" && showArt ? balloonAnim : motions[motion]
     if (Style.sober || !anim) return flash(text, color)
     flashAnim.stop()
     popup.text = text
@@ -103,7 +104,8 @@ Item {
     bisect: bisectAnim, spin: spinAnim, proud: proudAnim, jitter: jitterAnim,
     pendulum: pendulumAnim, dash: dashAnim, depart: departAnim, snapshot: snapshotAnim,
     zap: zapAnim, drain: drainAnim, vanish: vanishAnim, offby: offbyAnim,
-    recurse: recurseAnim, collide: collideAnim,
+    recurse: recurseAnim, collide: collideAnim, split: splitAnim, lightsOut: lightsOutAnim,
+    tile: tileAnim, press: pressAnim, fizz: fizzAnim, hype: hypeAnim, flip: flipAnim,
   })
   // Flickering (Segfault) or gone for an instant (ThePrimeagen).
   property real blink: 1
@@ -115,6 +117,9 @@ Item {
     squash.xScale = 1
     squash.yScale = 1
     swing.angle = 0
+    turn.angle = 0
+    lift.y = 0
+    art.rotation = 0
     kick.x = 0
     kick.y = 0
     shutter.opacity = 0
@@ -122,6 +127,11 @@ Item {
     wagons.opacity = 0
     dimmer.opacity = 0
     gauge.opacity = 0
+    halves.visible = false
+    leftHalf.x = 0
+    leftHalf.rotation = 0
+    rightHalf.x = root.width / 2
+    rightHalf.rotation = 0
   }
   // Release Train out of the row, over the other jokers (CardRow's
   // delegate raises it).
@@ -140,6 +150,8 @@ Item {
   Rectangle {
     id: face
     anchors.fill: parent
+    // Bit Twiddling turns it over (what it says doesn't turn).
+    transform: Rotation { id: turn; origin.x: root.width / 2; origin.y: root.height / 2; axis { x: 0; y: 1; z: 0 } }
     radius: Style.cornerRadius
     color: Qt.tint(Colors.background, Util.alpha(Colors.accent, root.edition ? 0.20 : 0.10))
     border.width: root.edition ? Style.space(2) : Style.normalBorderWidth
@@ -186,6 +198,7 @@ Item {
       JokerArt {
         id: art
         anchors.horizontalCenter: parent.horizontalCenter
+        transform: Translate { id: lift }
         visible: root.showArt
         jokerId: root.joker ? root.joker.id : ""
       }
@@ -396,6 +409,30 @@ Item {
     opacity: 0
     visible: opacity > 0
     live: visible
+  }
+
+  // Split Brain's two halves, each going its own way (the face hidden).
+  Item {
+    id: halves
+    visible: false
+    ShaderEffectSource {
+      id: leftHalf
+      width: root.width / 2
+      height: root.height
+      sourceItem: face
+      sourceRect: Qt.rect(0, 0, root.width / 2, root.height)
+      hideSource: halves.visible
+      live: halves.visible
+    }
+    ShaderEffectSource {
+      id: rightHalf
+      x: root.width / 2
+      width: root.width / 2
+      height: root.height
+      sourceItem: face
+      sourceRect: Qt.rect(root.width / 2, 0, root.width / 2, root.height)
+      live: halves.visible
+    }
   }
 
   // Release Train's wagons, behind it as it leaves.
@@ -775,5 +812,127 @@ Item {
         NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
       }
     }
+  }
+
+  // Split Brain: it splits in two halves pulling apart, then heals.
+  SequentialAnimation {
+    id: splitAnim
+    ScriptAction { script: { root.rest(); halves.visible = true } }
+    ParallelAnimation {
+      NumberAnimation { target: leftHalf; property: "x"; to: -Style.space(14); duration: Style.ms(110); easing.type: Easing.OutQuad }
+      NumberAnimation { target: leftHalf; property: "rotation"; to: -6; duration: Style.ms(110); easing.type: Easing.OutQuad }
+      NumberAnimation { target: rightHalf; property: "x"; to: root.width / 2 + Style.space(14); duration: Style.ms(110); easing.type: Easing.OutQuad }
+      NumberAnimation { target: rightHalf; property: "rotation"; to: 6; duration: Style.ms(110); easing.type: Easing.OutQuad }
+    }
+    PauseAnimation { duration: Style.ms(120) }
+    ParallelAnimation {
+      NumberAnimation { target: leftHalf; property: "x"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: leftHalf; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: rightHalf; property: "x"; to: root.width / 2; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: rightHalf; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+    }
+    ScriptAction { script: halves.visible = false }
+  }
+
+  // Dark Mode: lights off, a beat in the dark, lights on.
+  SequentialAnimation {
+    id: lightsOutAnim
+    ScriptAction { script: root.rest() }
+    NumberAnimation { target: dimmer; property: "opacity"; to: 0.9; duration: Style.ms(40) }
+    PauseAnimation { duration: Style.ms(220) }
+    NumberAnimation { target: dimmer; property: "opacity"; to: 0; duration: Style.ms(150); easing.type: Easing.InQuad }
+  }
+
+  // Tiling Manager: it snaps into a square tile, then back.
+  SequentialAnimation {
+    id: tileAnim
+    ScriptAction { script: root.rest() }
+    ParallelAnimation {
+      NumberAnimation { target: squash; property: "yScale"; to: root.width * 1.05 / root.height; duration: Style.ms(70); easing.type: Easing.OutQuad }
+      NumberAnimation { target: squash; property: "xScale"; to: 1.05; duration: Style.ms(70); easing.type: Easing.OutQuad }
+    }
+    PauseAnimation { duration: Style.ms(140) }
+    ParallelAnimation {
+      NumberAnimation { target: squash; property: "yScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
+      NumberAnimation { target: squash; property: "xScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
+    }
+  }
+
+  // Super Key, Two Spaces: a key pressed down, and released.
+  SequentialAnimation {
+    id: pressAnim
+    ScriptAction { script: root.rest() }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "y"; to: Style.space(6); duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: squash; property: "yScale"; to: 0.93; duration: Style.ms(50); easing.type: Easing.OutQuad }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(140); easing.type: Easing.OutBack }
+      NumberAnimation { target: squash; property: "yScale"; to: 1; duration: Style.ms(140); easing.type: Easing.OutBack }
+    }
+  }
+
+  // Energy Drink: far too much caffeine, all at once.
+  SequentialAnimation {
+    id: fizzAnim
+    ScriptAction { script: root.rest() }
+    SequentialAnimation {
+      loops: 10
+      ScriptAction {
+        script: {
+          kick.x = (Math.random() - 0.5) * Style.space(20)
+          kick.y = (Math.random() - 0.5) * Style.space(12)
+          face.rotation = (Math.random() - 0.5) * 18
+          face.scale = 1 + Math.random() * 0.1
+        }
+      }
+      PauseAnimation { duration: Style.ms(32) }
+    }
+    ScriptAction { script: root.rest() }
+  }
+
+  // Hype Cycle: the peak of inflated expectations, then the trough.
+  SequentialAnimation {
+    id: hypeAnim
+    ScriptAction { script: root.rest() }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "y"; to: -Style.space(44); duration: Style.ms(200); easing.type: Easing.OutQuad }
+      NumberAnimation { target: face; property: "scale"; to: 1.12; duration: Style.ms(200); easing.type: Easing.OutQuad }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "y"; to: Style.space(8); duration: Style.ms(180); easing.type: Easing.InQuad }
+      NumberAnimation { target: face; property: "scale"; to: 0.94; duration: Style.ms(180); easing.type: Easing.InQuad }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(140); easing.type: Easing.OutQuad }
+      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(140); easing.type: Easing.OutQuad }
+    }
+  }
+
+  // Hype Cycle, drawn: the balloon alone soars out of the card, swaying,
+  // then drops below its place and settles back.
+  SequentialAnimation {
+    id: balloonAnim
+    ScriptAction { script: root.rest() }
+    ParallelAnimation {
+      NumberAnimation { target: lift; property: "y"; to: -Style.space(90); duration: Style.ms(280); easing.type: Easing.OutQuad }
+      SequentialAnimation {
+        NumberAnimation { target: art; property: "rotation"; to: -8; duration: Style.ms(140); easing.type: Easing.InOutSine }
+        NumberAnimation { target: art; property: "rotation"; to: 6; duration: Style.ms(140); easing.type: Easing.InOutSine }
+      }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: lift; property: "y"; to: Style.space(14); duration: Style.ms(220); easing.type: Easing.InQuad }
+      NumberAnimation { target: art; property: "rotation"; to: 0; duration: Style.ms(220) }
+    }
+    NumberAnimation { target: lift; property: "y"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
+  }
+
+  // Bit Twiddling: flipped over, mirror image, and flipped back.
+  SequentialAnimation {
+    id: flipAnim
+    ScriptAction { script: root.rest() }
+    NumberAnimation { target: turn; property: "angle"; from: 0; to: 360; duration: Style.ms(340); easing.type: Easing.InOutQuad }
+    ScriptAction { script: turn.angle = 0 }
   }
 }

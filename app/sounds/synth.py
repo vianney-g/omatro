@@ -513,3 +513,38 @@ random.seed(75)
 write("clash", mix((0, thump(0.12, 300, 120, 25)), (0, [0.5 * v for v in click(0.03, 150)]),
                    (0, [0.35 * v for v in tone(1230, 0.35, decay=9, wave_shape="bell")]),
                    (0, [0.3 * v for v in tone(1710, 0.3, decay=11, wave_shape="bell")])))
+
+# Split Brain: two bells, each sure it rings first.
+write("split", mix((0, tone(note(79), 0.35, decay=8, wave_shape="bell")),
+                   (0.045, tone(note(78), 0.35, decay=8, wave_shape="bell"))))
+
+# Dark Mode: a light switch, off.
+random.seed(81)
+write("switch", mix((0, [0.7 * v for v in click(0.02, 400)]), (0, thump(0.05, 1500, 600, 90)),
+                    (0.012, [0.5 * v for v in click(0.02, 300)])))
+
+# Tiling Manager: a window snapping into its tile.
+random.seed(82)
+write("snap", mix((0, [0.6 * v for v in noise_band(0.07, 2500, 900, q=0.3)]), (0.06, thump(0.07, 600, 200, 60)),
+                  (0.06, [0.5 * v for v in click(0.02, 350)])))
+
+# systemd: a unit started, [  OK  ].
+write("service", mix((0, [0.5 * v for v in tone(note(72), 0.06, decay=25, wave_shape="square")]),
+                     (0.07, [0.5 * v for v in tone(note(79), 0.12, decay=18, wave_shape="square")])))
+
+# Super Key, Two Spaces: a mechanical key, pressed.
+random.seed(83)
+write("keypress", mix((0, [0.8 * v for v in click(0.015, 500)]), (0.004, thump(0.04, 900, 350, 110))))
+
+# Energy Drink: a can cracked open, pssht.
+random.seed(84)
+write("can", mix((0, [0.8 * v for v in click(0.012, 600)]), (0, thump(0.03, 1800, 900, 150)),
+                 (0.01, noise_band(0.35, 6000, 3000, q=0.5, env=lambda x: (1 - x) ** 1.5))))
+
+# Hype Cycle: up, up, up… and down.
+write("hype", mix((0, [0.8 * v for v in sweep(300, 1600, 0.22, decay=1)]),
+                  (0.22, [0.8 * v for v in sweep(1600, 350, 0.3, decay=5)])))
+
+# Bit Twiddling: bits flipping.
+write("bitflip", mix(*[(0.035 * k, [0.5 * v for v in tone(f, 0.03, decay=60, wave_shape="square")])
+                       for k, f in enumerate((1760, 880, 1760, 2640))]))

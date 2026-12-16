@@ -1234,6 +1234,15 @@ Window {
     off_by_one: { motion: "offby", sound: "nudge" },
     recursion: { motion: "recurse", sound: "echo" },
     hash_collision: { motion: "collide", sound: "clash" },
+    split_brain: { motion: "split", sound: "split" },
+    dark_mode: { motion: "lightsOut", sound: "switch" },
+    tiling_manager: { motion: "tile", sound: "snap" },
+    systemd: { motion: "nod", sound: "service" },
+    super_key: { motion: "press", sound: "keypress" },
+    two_spaces: { motion: "press", sound: "keypress" },
+    energy_drink: { motion: "fizz", sound: "can" },
+    hype_cycle: { motion: "hype", sound: "hype" },
+    bit_twiddling: { motion: "flip", sound: "bitflip" },
   })
   property int bangs: 0
   function jokerAct(step, index, text, color) {
@@ -1267,6 +1276,13 @@ Window {
     case "low_battery":
       // The held card it acts on tells the number.
       act.text = I18n.tr("2%")
+      break
+    case "systemd":
+      act.text = text + "\n[  OK  ]"
+      act.color = Colors.green
+      break
+    case "bit_twiddling":
+      act.text = text + "\n0b1"
       break
     case "error404":
       // Once per card: on its mult, not its chips.
