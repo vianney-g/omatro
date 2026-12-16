@@ -1134,7 +1134,10 @@ Window {
         : Labels.isChips(step.effect) || Labels.isMoney(step.effect) ? Colors.accent : Colors.urgent
       // A joker acting its own way, with its own sound in place of the
       // counter's.
-      var persona = step.source.kind === "joker" ? jokerAct(step, Labels.effect(step.effect), color) : null
+      // A held card's effect may come from a joker (`by`), which acts too.
+      var actorIndex = step.source.kind === "joker" ? step.source.index
+        : step.by !== undefined && step.by !== null ? step.by : -1
+      var persona = actorIndex >= 0 ? jokerAct(step, actorIndex, Labels.effect(step.effect), color) : null
       var heard = persona && persona.sound ? function() {} : sound
       if (persona && persona.sound) sound(persona.sound)
       // The counters react: chips and mult pulse with sparks, ×mult shakes.
@@ -1151,10 +1154,13 @@ Window {
         : step.source.kind === "joker" ? jokerRepeater.itemAt(step.source.index)
         : null
       if (step.effect === "balance") notice = I18n.tr("Hyprland Dwindle balanced chips and mult")
-      if (persona && view) {
-        view.react(persona.motion, persona.text, persona.color)
-        if (persona.sparks) sparks.burst(view, persona.sparks, 18)
-      } else if (view) view.flash(Labels.effect(step.effect), color, step.effect)
+      var actor = persona ? jokerRepeater.itemAt(actorIndex) : null
+      if (actor) {
+        actor.react(persona.motion, persona.text, persona.color)
+        if (persona.sparks) sparks.burst(actor, persona.sparks, 18)
+        if (persona.smoke && !Style.sober) smoke.puff(actor)
+      }
+      if (view && view !== actor) view.flash(Labels.effect(step.effect), color, step.effect)
       // Money flies from what pays.
       if (view && Labels.isMoney(step.effect)) coins.fly(view, moneyValue, step.effect.money)
     } else if (stepIndex === steps.length) {
@@ -1220,10 +1226,18 @@ Window {
     espresso_shot: { motion: "jitter", sound: "sip" },
     cron_job: { motion: "pendulum", sound: "tick-tock" },
     the_primeagen: { motion: "dash", sound: "whoosh" },
+    release_train: { motion: "depart", sound: "train", smoke: true },
+    profile_picture: { motion: "snapshot", sound: "shutter" },
+    hotwire: { motion: "zap", sound: "zap", sparks: "warm" },
+    low_battery: { motion: "drain", sound: "low-battery" },
+    error404: { motion: "vanish", sound: "not-found" },
+    off_by_one: { motion: "offby", sound: "nudge" },
+    recursion: { motion: "recurse", sound: "echo" },
+    hash_collision: { motion: "collide", sound: "clash" },
   })
   property int bangs: 0
-  function jokerAct(step, text, color) {
-    var joker = game ? game.jokers[step.source.index] : null
+  function jokerAct(step, index, text, color) {
+    var joker = game ? game.jokers[index] : null
     if (!joker) return null
     var act = { text: text, color: color }
     switch (joker.id) {
@@ -1247,11 +1261,24 @@ Window {
     case "pipeline":
       act.text = text + "\n| | |"
       return act
+    case "release_train":
+      act.text = text + "\n" + I18n.tr("All aboard!")
+      break
+    case "low_battery":
+      // The held card it acts on tells the number.
+      act.text = I18n.tr("2%")
+      break
+    case "error404":
+      // Once per card: on its mult, not its chips.
+      if (step.effect.mult !== undefined) act.text = text + "\n" + I18n.tr("Not found")
+      break
     }
     var p = personalities[joker.id]
     if (!p) return null
     act.motion = p.motion
     act.sound = p.sound
+    act.sparks = p.sparks
+    act.smoke = p.smoke
     return act
   }
 
@@ -2003,7 +2030,7 @@ Window {
               id: jokerItem
               x: jokerRow.xOf(index)
               y: jokerRow.pinned === index ? -Style.space(8) : 0
-              z: jokerDragger.active ? 1 : 0
+              z: jokerDragger.active || view.travelling ? 1 : 0
               Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
               Behavior on y { NumberAnimation { duration: 100 } }
               width: jokerRow.cardWidth

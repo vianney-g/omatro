@@ -72,7 +72,8 @@ printf '%s\n' '{"cmd":"new_game","seed":42}' '{"cmd":"play","cards":[0,1]}' | ca
 - `{"event":"scored","score":{…},"state":{…}}` after `play`: played cards, recognized
   hand and its `hand_name` and `hand_level`, scoring cards, base chips and mult, then `steps` (each
   trigger, with chips and mult afterwards) to animate the calculation, and the `total`.
-  A step's `source` is a played `card`, a `held` card or a `joker`; its `effect` is
+  A step's `source` is a played `card`, a `held` card or a `joker` (a held card's
+  step names in `by` the joker its effect comes from, if any); its `effect` is
   `{"chips":n}`, `{"mult":n}`, `{"x_mult":n}`, `{"money":n}`, `"again"` (a retrigger) or
   `"debuffed"` (the boss keeps the card from scoring) or `"balance"` (a `deck` source:
   Hyprland Dwindle evens out chips and mult).

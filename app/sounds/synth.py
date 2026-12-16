@@ -465,3 +465,51 @@ while t < 1.7:
 for k, n in enumerate((60, 67, 72, 76, 79)):
     reboot.append((1.85 + 0.07 * k, [0.4 * v for v in tone(note(n), 1.2, decay=3, wave_shape="bell")]))
 write("reboot", mix(*reboot))
+
+# More jokers' personalities.
+
+# Release Train: the steam whistle, two tones a third apart, breathy.
+random.seed(71)
+whistle = []
+for f in (note(74), note(77), note(81)):
+    whistle.append((0, [0.4 * v for v in tone(f, 0.55, decay=2.5, attack=0.03)]))
+whistle.append((0, [0.25 * v for v in noise_band(0.55, 1800, 2400, q=0.2,
+                                                   env=lambda x: math.sin(math.pi * x) ** 0.5)]))
+write("train", mix(*whistle))
+
+# Profile Picture: the shutter, click-clack.
+random.seed(72)
+write("shutter", mix((0, [0.8 * v for v in click(0.03, 250)]), (0, thump(0.05, 900, 400, 80)),
+                     (0.07, [0.6 * v for v in click(0.04, 180)]), (0.07, [0.6 * v for v in thump(0.06, 700, 300, 60)])))
+
+# Hotwire: an electric zap, a crackle over a buzz.
+random.seed(73)
+zap = [(0, [0.5 * v for v in tone(120, 0.3, decay=7, wave_shape="square")])]
+t = 0.0
+while t < 0.25:
+    zap.append((t, [0.8 * v for v in click(0.012, 500)]))
+    t += random.uniform(0.008, 0.03)
+write("zap", mix(*zap))
+
+# Low Battery: the charge draining, a soft falling tone, then two beeps,
+# the second lower, as the gauge's last sliver blinks.
+write("low-battery", mix((0, [0.35 * v for v in sweep(900, 300, 0.3, decay=4)]),
+                         (0.3, tone(note(81), 0.1, decay=12)), (0.44, tone(note(74), 0.18, decay=9))))
+
+# Error 404: a short, dull buzz falling.
+write("not-found", mix((0, [0.6 * v for v in tone(note(57), 0.12, decay=12, wave_shape="square")]),
+                       (0.1, [0.6 * v for v in tone(note(53), 0.16, decay=10, wave_shape="square")])))
+
+# Off By One: a nudge, a little off.
+random.seed(74)
+write("nudge", mix((0, tone(1400, 0.04, decay=90, wave_shape="bell")), (0.045, tone(1480, 0.05, decay=80, wave_shape="bell"))))
+
+# Recursion: a blip, then its echoes, each further in.
+write("echo", mix(*[(0.07 * k, [0.8 ** k * v for v in tone(note(84 - 5 * k), 0.08, decay=40, wave_shape="bell")])
+                    for k in range(4)]))
+
+# Hash Collision: two things hitting, a metal clang.
+random.seed(75)
+write("clash", mix((0, thump(0.12, 300, 120, 25)), (0, [0.5 * v for v in click(0.03, 150)]),
+                   (0, [0.35 * v for v in tone(1230, 0.35, decay=9, wave_shape="bell")]),
+                   (0, [0.3 * v for v in tone(1710, 0.3, decay=11, wave_shape="bell")])))

@@ -26,6 +26,10 @@ pub enum Source {
 pub struct Step {
     pub source: Source,
     pub effect: Effect,
+    /// The joker whose ability gave a held card's effect (Low Battery…),
+    /// for it to act along with the card.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by: Option<usize>,
     /// Chips and mult after this step.
     pub chips: u64,
     pub mult: f64,
@@ -116,6 +120,10 @@ struct Running {
 
 impl Running {
     fn push(&mut self, source: Source, effect: Effect) {
+        self.push_by(source, effect, None);
+    }
+
+    fn push_by(&mut self, source: Source, effect: Effect, by: Option<usize>) {
         effect.apply(&mut self.chips, &mut self.mult);
         if let Effect::Money(m) = effect {
             self.money += m;
@@ -123,6 +131,7 @@ impl Running {
         self.steps.push(Step {
             source,
             effect,
+            by,
             chips: self.chips,
             mult: self.mult,
         });
@@ -247,12 +256,14 @@ pub fn score(table: &Table, rng: &mut Rng) -> Breakdown {
         if table.debuffed.contains(&card.id) {
             continue;
         }
+        // Each effect with the joker it comes from, if any.
         let mut effects = Vec::new();
         if card.is(Enhancement::Daemon) {
-            effects.push(Effect::XMult(1.5));
+            effects.push((None, Effect::XMult(1.5)));
         }
-        for (_, owned) in abilities() {
-            effects.extend(owned.joker.on_held(card, Some(index) == lowest, rng));
+        for (j, owned) in abilities() {
+            let gained = owned.joker.on_held(card, Some(index) == lowest, rng);
+            effects.extend(gained.into_iter().map(|e| (Some(j), e)));
         }
         if effects.is_empty() {
             continue;
@@ -266,8 +277,8 @@ pub fn score(table: &Table, rng: &mut Rng) -> Breakdown {
                     Effect::Again,
                 );
             }
-            for &effect in &effects {
-                run.push(Source::Held { index }, effect);
+            for &(by, effect) in &effects {
+                run.push_by(Source::Held { index }, effect, by);
             }
         }
     }
@@ -317,6 +328,7 @@ pub fn score(table: &Table, rng: &mut Rng) -> Breakdown {
         run.steps.push(Step {
             source: Source::Deck,
             effect: Effect::Balance,
+            by: None,
             chips: run.chips,
             mult: run.mult,
         });
@@ -488,11 +500,17 @@ mod tests {
         // Pair of twos, held cards in hand order: (10 + 2 + 2) × ((2 × 1.5 × 1.5) + 2×3)
         let b = s.play("2H 2D");
         assert_eq!(b.total, 14.0 * 10.5);
-        assert!(
-            b.steps
-                .iter()
-                .any(|s| s.source == Source::Held { index: 2 })
-        );
+        // Each held step names the joker it comes from: the kings Benevolent
+        // Dictator, the 3 Low Battery.
+        let held: Vec<_> = b
+            .steps
+            .iter()
+            .filter_map(|s| match s.source {
+                Source::Held { index } => Some((index, s.by)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(held, [(0, Some(1)), (1, Some(1)), (2, Some(0))]);
     }
 
     #[test]

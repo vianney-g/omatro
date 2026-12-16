@@ -101,7 +101,9 @@ Item {
     recoil: recoilAnim, glitch: glitchAnim, squeak: squeakAnim, heartbeat: heartbeatAnim,
     alarm: alarmAnim, nod: nodAnim, vibrate: vibrateAnim, stamp: stampAnim,
     bisect: bisectAnim, spin: spinAnim, proud: proudAnim, jitter: jitterAnim,
-    pendulum: pendulumAnim, dash: dashAnim,
+    pendulum: pendulumAnim, dash: dashAnim, depart: departAnim, snapshot: snapshotAnim,
+    zap: zapAnim, drain: drainAnim, vanish: vanishAnim, offby: offbyAnim,
+    recurse: recurseAnim, collide: collideAnim,
   })
   // Flickering (Segfault) or gone for an instant (ThePrimeagen).
   property real blink: 1
@@ -115,7 +117,15 @@ Item {
     swing.angle = 0
     kick.x = 0
     kick.y = 0
+    shutter.opacity = 0
+    ghost.opacity = 0
+    wagons.opacity = 0
+    dimmer.opacity = 0
+    gauge.opacity = 0
   }
+  // Release Train out of the row, over the other jokers (CardRow's
+  // delegate raises it).
+  readonly property bool travelling: departAnim.running
 
   // The edition's shadow, under the joker (EditionLayer).
   EditionLayer {
@@ -323,6 +333,87 @@ Item {
         font.bold: true
       }
     }
+
+    // Low Battery: the screen dims to save power, its gauge empty.
+    Rectangle {
+      id: dimmer
+      anchors.fill: parent
+      radius: Style.cornerRadius
+      color: "black"
+      opacity: 0
+      visible: opacity > 0
+    }
+    Item {
+      id: gauge
+      property real level: 1
+      anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Style.space(16) }
+      width: parent.width * 0.62
+      height: Style.space(18)
+      opacity: 0
+      visible: opacity > 0
+      Rectangle {
+        id: gaugeBody
+        width: parent.width - Style.space(5)
+        height: parent.height
+        radius: Style.space(3)
+        color: "transparent"
+        border.width: Style.space(2)
+        border.color: Colors.foreground
+        Rectangle {
+          id: gaugeFill
+          x: Style.space(4); y: Style.space(4)
+          height: parent.height - Style.space(8)
+          width: Math.max(Style.space(2), (parent.width - Style.space(8)) * gauge.level)
+          radius: Style.space(1)
+          color: gauge.level > 0.2 ? Colors.accent : Colors.urgent
+        }
+      }
+      Rectangle {
+        anchors { left: gaugeBody.right; verticalCenter: parent.verticalCenter }
+        width: Style.space(4)
+        height: parent.height * 0.45
+        color: Colors.foreground
+      }
+    }
+
+    // Profile Picture's camera flash.
+    Rectangle {
+      id: shutter
+      anchors.fill: parent
+      radius: Style.cornerRadius
+      color: "white"
+      opacity: 0
+      visible: opacity > 0
+    }
+  }
+
+  // Hash Collision's double, hitting it.
+  ShaderEffectSource {
+    id: ghost
+    width: root.width
+    height: root.height
+    sourceItem: face
+    opacity: 0
+    visible: opacity > 0
+    live: visible
+  }
+
+  // Release Train's wagons, behind it as it leaves.
+  Item {
+    id: wagons
+    opacity: 0
+    visible: opacity > 0
+    Repeater {
+      model: 2
+      ShaderEffectSource {
+        x: -(index + 1) * (root.width + Style.space(10))
+        width: root.width
+        height: root.height
+        sourceItem: face
+        live: wagons.visible
+        opacity: 0.55 - 0.2 * index
+      }
+    }
   }
 
   // The Windows Update: disabled this hand.
@@ -339,6 +430,8 @@ Item {
   Text {
     id: popup
     anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: Style.space(6) }
+    // Release Train leaves, what it says stays.
+    transform: Translate { x: root.travelling ? -kick.x : 0 }
     opacity: 0
     horizontalAlignment: Text.AlignHCenter
     font.family: Style.font.family
@@ -550,6 +643,137 @@ Item {
     ParallelAnimation {
       NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(160); easing.type: Easing.OutBack }
       NumberAnimation { target: root; property: "blink"; to: 1; duration: Style.ms(100) }
+    }
+  }
+
+  // Release Train: puffs and chugs, leaves by the right of the window,
+  // its wagons behind, and comes back by the left, braking into place.
+  // Where the window's edges are, in its own coordinates (at rest).
+  function edge(right) {
+    var w = root.Window.window ? root.Window.width : 2000
+    return root.mapFromItem(null, right ? w : 0, 0).x
+  }
+  SequentialAnimation {
+    id: departAnim
+    ScriptAction { script: root.rest() }
+    SequentialAnimation {
+      loops: 2
+      ParallelAnimation {
+        NumberAnimation { target: kick; property: "y"; to: -Style.space(5); duration: Style.ms(70); easing.type: Easing.OutQuad }
+        NumberAnimation { target: face; property: "rotation"; to: -3; duration: Style.ms(70) }
+      }
+      ParallelAnimation {
+        NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(70); easing.type: Easing.InQuad }
+        NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(70) }
+      }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "x"; from: 0; to: root.edge(true) + 3 * root.width; duration: Style.ms(300); easing.type: Easing.InQuad }
+      NumberAnimation { target: wagons; property: "opacity"; to: 1; duration: Style.ms(80) }
+    }
+    ScriptAction { script: kick.x = root.edge(false) - root.width }
+    ParallelAnimation {
+      NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(340); easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+      NumberAnimation { target: wagons; property: "opacity"; to: 0; duration: Style.ms(300); easing.type: Easing.InQuad }
+    }
+  }
+
+  // Profile Picture: the camera flashes.
+  SequentialAnimation {
+    id: snapshotAnim
+    ScriptAction { script: root.rest() }
+    ParallelAnimation {
+      NumberAnimation { target: shutter; property: "opacity"; to: 0.85; duration: Style.ms(30) }
+      NumberAnimation { target: face; property: "scale"; to: 1.06; duration: Style.ms(30) }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: shutter; property: "opacity"; to: 0; duration: Style.ms(300); easing.type: Easing.OutQuad }
+      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(300); easing.type: Easing.OutQuad }
+    }
+  }
+
+  // Hotwire: live wires, it jolts.
+  SequentialAnimation {
+    id: zapAnim
+    ScriptAction { script: root.rest() }
+    SequentialAnimation {
+      loops: 7
+      ScriptAction {
+        script: {
+          face.rotation = (Math.random() - 0.5) * 10
+          kick.x = (Math.random() - 0.5) * Style.space(6)
+          root.blink = Math.random() < 0.4 ? 0.6 : 1
+        }
+      }
+      PauseAnimation { duration: Style.ms(35) }
+    }
+    ScriptAction { script: root.rest() }
+  }
+
+  // Low Battery: its gauge empties as the card dims, the last red sliver
+  // blinks twice; then it holds on, still at 2%.
+  SequentialAnimation {
+    id: drainAnim
+    ScriptAction { script: { root.rest(); gauge.level = 1; gauge.opacity = 1 } }
+    ParallelAnimation {
+      NumberAnimation { target: gauge; property: "level"; to: 0.03; duration: Style.ms(300); easing.type: Easing.InQuad }
+      NumberAnimation { target: dimmer; property: "opacity"; to: 0.6; duration: Style.ms(300) }
+    }
+    SequentialAnimation {
+      loops: 2
+      NumberAnimation { target: gaugeFill; property: "opacity"; to: 0; duration: Style.ms(10) }
+      PauseAnimation { duration: Style.ms(60) }
+      NumberAnimation { target: gaugeFill; property: "opacity"; to: 1; duration: Style.ms(10) }
+      PauseAnimation { duration: Style.ms(60) }
+    }
+    ParallelAnimation {
+      NumberAnimation { target: gauge; property: "opacity"; to: 0; duration: Style.ms(180) }
+      NumberAnimation { target: dimmer; property: "opacity"; to: 0; duration: Style.ms(180) }
+    }
+  }
+
+  // Error 404: not found for an instant, then back.
+  SequentialAnimation {
+    id: vanishAnim
+    ScriptAction { script: root.rest() }
+    NumberAnimation { target: root; property: "blink"; to: 0; duration: Style.ms(70) }
+    PauseAnimation { duration: Style.ms(140) }
+    ParallelAnimation {
+      NumberAnimation { target: root; property: "blink"; to: 1; duration: Style.ms(80) }
+      NumberAnimation { target: face; property: "scale"; from: 0.88; to: 1; duration: Style.ms(200); easing.type: Easing.OutBack }
+    }
+  }
+
+  // Off By One: one step too far, then back in its place.
+  SequentialAnimation {
+    id: offbyAnim
+    ScriptAction { script: root.rest() }
+    NumberAnimation { target: kick; property: "x"; to: Style.space(12); duration: Style.ms(50); easing.type: Easing.OutQuad }
+    PauseAnimation { duration: Style.ms(110) }
+    NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+  }
+
+  // Recursion: a zoom into itself, three levels deep, then the return.
+  SequentialAnimation {
+    id: recurseAnim
+    ScriptAction { script: root.rest() }
+    NumberAnimation { target: face; property: "scale"; to: 0.88; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: face; property: "scale"; to: 0.76; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: face; property: "scale"; to: 0.64; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
+  }
+
+  // Hash Collision: its double rushes in and hits it.
+  SequentialAnimation {
+    id: collideAnim
+    ScriptAction { script: { root.rest(); ghost.x = Style.space(46); ghost.opacity = 0.55 } }
+    NumberAnimation { target: ghost; property: "x"; to: 0; duration: Style.ms(130); easing.type: Easing.InQuad }
+    ParallelAnimation {
+      NumberAnimation { target: ghost; property: "opacity"; to: 0; duration: Style.ms(150) }
+      SequentialAnimation {
+        NumberAnimation { target: kick; property: "x"; to: -Style.space(10); duration: Style.ms(50); easing.type: Easing.OutQuad }
+        NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
+      }
     }
   }
 }
