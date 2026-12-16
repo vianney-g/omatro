@@ -1139,7 +1139,7 @@ Window {
       if (persona && persona.sound) sound(persona.sound)
       // The counters react: chips and mult pulse with sparks, ×mult shakes.
       var e = step.effect
-      if (Labels.isChips(e)) { chipsCounter.pulse(); sparks.burst(chipsCounter, "chips"); if (!persona) chipSound() }
+      if (Labels.isChips(e)) { chipsCounter.pulse(); sparks.burst(chipsCounter, "chips"); if (!(persona && persona.sound)) chipSound() }
       else if (e.mult !== undefined) { multCounter.pulse(); sparks.burst(multCounter, "mult"); heard("mult") }
       else if (e.x_mult !== undefined) { multCounter.pulse(); multCounter.shake(); sparks.burst(multCounter, "warm"); heard("x-mult") }
       else if (Labels.isMoney(e)) heard("money")
@@ -1240,6 +1240,13 @@ Window {
     case "code_review":
       act.text = text + "\n" + I18n.tr("LGTM")
       break
+    case "arch_wiki":
+      // Once per ace: on its mult, not its chips.
+      if (step.effect.mult !== undefined) act.text = text + "\n" + I18n.tr("btw")
+      return act
+    case "pipeline":
+      act.text = text + "\n| | |"
+      return act
     }
     var p = personalities[joker.id]
     if (!p) return null
