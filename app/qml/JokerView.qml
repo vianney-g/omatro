@@ -72,14 +72,40 @@ Item {
       angle: -10 * root.leanY
       Behavior on angle { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
     },
-    // Its own motion as it acts (react): squashed from its foot, swung from
-    // its top, moved.
-    Scale { id: squash; origin.x: root.width / 2; origin.y: root.height },
-    Rotation { id: swing; origin.x: root.width / 2; origin.y: 0 },
-    Translate { id: kick }
+    // Its own motion as it acts (react), when the card is what acts:
+    // squashed from its foot, swung from its top, moved.
+    Scale {
+      id: squash; origin.x: root.width / 2; origin.y: root.height
+      xScale: root.drawnActs ? 1 : body.xScale; yScale: root.drawnActs ? 1 : body.yScale
+    },
+    Rotation { id: swing; origin.x: root.width / 2; origin.y: 0; angle: root.drawnActs ? 0 : body.swing },
+    Translate { id: kick; x: root.drawnActs ? 0 : body.x; y: root.drawnActs ? 0 : body.y }
   ]
 
+  // How it moves as it acts: the motions animate it, and it applies to
+  // the card, or to its drawing alone when the joker escapes its card
+  // (drawnActs).
+  QtObject {
+    id: body
+    property real x: 0
+    property real y: 0
+    property real rotation: 0
+    property real scale: 1
+    property real xScale: 1
+    property real yScale: 1
+    // From its top, like a pendulum.
+    property real swing: 0
+    // Turned over, around its vertical axis.
+    property real turn: 0
+    // Flickering (Segfault) or gone for an instant (ThePrimeagen).
+    property real blink: 1
+  }
+  // The drawing acts rather than the card: a joker that stands for a thing
+  // or a character (Main.personalities' `escapes`), drawn.
+  property bool drawnActs: false
+
   function flash(text, color) {
+    drawnActs = false
     popup.text = text
     popup.color = color
     flashAnim.restart()
@@ -87,11 +113,14 @@ Item {
   // The joker acts its own way, after its personality (Main.jokerAct):
   // `motion` names one of `motions`. Sober effects, or a motion it doesn't
   // know, give the plain flash.
-  function react(motion, text, color) {
-    // Drawn, Hype Cycle's balloon rises alone.
-    var anim = motion === "hype" && showArt ? balloonAnim : motions[motion]
+  function react(motion, text, color, escapes) {
+    var anim = motions[motion]
     if (Style.sober || !anim) return flash(text, color)
     flashAnim.stop()
+    rest()
+    drawnActs = !!escapes && showArt && !hidden
+    // Drawn, Hype Cycle's balloon soars higher.
+    if (motion === "hype" && drawnActs) anim = balloonAnim
     popup.text = text
     popup.color = color
     popupAnim.punch = motion === "recoil" ? 1.8 : 1.25
@@ -107,31 +136,25 @@ Item {
     recurse: recurseAnim, collide: collideAnim, split: splitAnim, lightsOut: lightsOutAnim,
     tile: tileAnim, press: pressAnim, fizz: fizzAnim, hype: hypeAnim, flip: flipAnim,
   })
-  // Flickering (Segfault) or gone for an instant (ThePrimeagen).
-  property real blink: 1
   // Back at rest, before a motion starts (one may cut another short).
   function rest() {
-    face.rotation = 0
-    face.scale = 1
-    blink = 1
-    squash.xScale = 1
-    squash.yScale = 1
-    swing.angle = 0
-    turn.angle = 0
-    lift.y = 0
-    art.rotation = 0
-    kick.x = 0
-    kick.y = 0
+    body.x = 0
+    body.y = 0
+    body.rotation = 0
+    body.scale = 1
+    body.xScale = 1
+    body.yScale = 1
+    body.swing = 0
+    body.turn = 0
+    body.blink = 1
     shutter.opacity = 0
     ghost.opacity = 0
     wagons.opacity = 0
     dimmer.opacity = 0
     gauge.opacity = 0
     halves.visible = false
-    leftHalf.x = 0
-    leftHalf.rotation = 0
-    rightHalf.x = root.width / 2
-    rightHalf.rotation = 0
+    halves.spread = 0
+    halves.tilt = 0
   }
   // Release Train out of the row, over the other jokers (CardRow's
   // delegate raises it).
@@ -150,8 +173,13 @@ Item {
   Rectangle {
     id: face
     anchors.fill: parent
+    rotation: root.drawnActs ? 0 : body.rotation
+    scale: root.drawnActs ? 1 : body.scale
     // Bit Twiddling turns it over (what it says doesn't turn).
-    transform: Rotation { id: turn; origin.x: root.width / 2; origin.y: root.height / 2; axis { x: 0; y: 1; z: 0 } }
+    transform: Rotation {
+      origin.x: root.width / 2; origin.y: root.height / 2; axis { x: 0; y: 1; z: 0 }
+      angle: root.drawnActs ? 0 : body.turn
+    }
     radius: Style.cornerRadius
     color: Qt.tint(Colors.background, Util.alpha(Colors.accent, root.edition ? 0.20 : 0.10))
     border.width: root.edition ? Style.space(2) : Style.normalBorderWidth
@@ -159,7 +187,7 @@ Item {
     border.color: root.edition ? Colors.accent
       : root.showArt ? Util.alpha(root.rarityColor, 0.8)
       : Util.alpha(Colors.accent, Style.normalBorderAlpha)
-    opacity: ((root.disabled || root.wornOut) && !root.hidden ? 0.4 : 1) * root.blink
+    opacity: ((root.disabled || root.wornOut) && !root.hidden ? 0.4 : 1) * (root.drawnActs ? 1 : body.blink)
 
     // The edition, under the joker's text.
     EditionLayer {
@@ -198,7 +226,24 @@ Item {
       JokerArt {
         id: art
         anchors.horizontalCenter: parent.horizontalCenter
-        transform: Translate { id: lift }
+        // Escaping its card as it acts (drawnActs), the same motions as the
+        // card's, around its own centre and foot.
+        readonly property bool acts: root.drawnActs
+        rotation: acts ? body.rotation : 0
+        scale: acts ? body.scale : 1
+        opacity: acts ? body.blink : 1
+        transform: [
+          Rotation {
+            origin.x: art.width / 2; origin.y: art.height / 2; axis { x: 0; y: 1; z: 0 }
+            angle: art.acts ? body.turn : 0
+          },
+          Scale {
+            origin.x: art.width / 2; origin.y: art.height
+            xScale: art.acts ? body.xScale : 1; yScale: art.acts ? body.yScale : 1
+          },
+          Rotation { origin.x: art.width / 2; origin.y: 0; angle: art.acts ? body.swing : 0 },
+          Translate { x: art.acts ? body.x : 0; y: art.acts ? body.y : 0 }
+        ]
         visible: root.showArt
         jokerId: root.joker ? root.joker.id : ""
       }
@@ -411,26 +456,41 @@ Item {
     live: visible
   }
 
-  // Split Brain's two halves, each going its own way (the face hidden).
+  // Split Brain's two halves, each going its own way (what splits is
+  // hidden meanwhile): the card, or its drawing when that acts.
   Item {
     id: halves
     visible: false
+    property Item source: face
+    property real spread: 0
+    property real tilt: 0
+    // Over what splits, at its place.
+    function cover(item) {
+      source = item
+      var p = item.mapToItem(root, 0, 0)
+      x = p.x
+      y = p.y
+      width = item.width
+      height = item.height
+      visible = true
+    }
     ShaderEffectSource {
-      id: leftHalf
-      width: root.width / 2
-      height: root.height
-      sourceItem: face
-      sourceRect: Qt.rect(0, 0, root.width / 2, root.height)
+      x: -halves.spread
+      width: halves.width / 2
+      height: halves.height
+      rotation: -halves.tilt
+      sourceItem: halves.source
+      sourceRect: Qt.rect(0, 0, halves.width / 2, halves.height)
       hideSource: halves.visible
       live: halves.visible
     }
     ShaderEffectSource {
-      id: rightHalf
-      x: root.width / 2
-      width: root.width / 2
-      height: root.height
-      sourceItem: face
-      sourceRect: Qt.rect(root.width / 2, 0, root.width / 2, root.height)
+      x: halves.width / 2 + halves.spread
+      width: halves.width / 2
+      height: halves.height
+      rotation: halves.tilt
+      sourceItem: halves.source
+      sourceRect: Qt.rect(halves.width / 2, 0, halves.width / 2, halves.height)
       live: halves.visible
     }
   }
@@ -479,13 +539,13 @@ Item {
   SequentialAnimation {
     id: flashAnim
     ParallelAnimation {
-      NumberAnimation { target: face; property: "scale"; from: 1; to: 1.1; duration: Style.ms(90) }
-      NumberAnimation { target: face; property: "rotation"; from: 0; to: -4; duration: Style.ms(90) }
+      NumberAnimation { target: body; property: "scale"; from: 1; to: 1.1; duration: Style.ms(90) }
+      NumberAnimation { target: body; property: "rotation"; from: 0; to: -4; duration: Style.ms(90) }
       NumberAnimation { target: popup; property: "opacity"; to: 1; duration: Style.ms(90) }
     }
     ParallelAnimation {
-      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(180); easing.type: Easing.OutBack }
-      NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
     }
     PauseAnimation { duration: Style.ms(220) }
     NumberAnimation { target: popup; property: "opacity"; to: 0; duration: Style.ms(200) }
@@ -511,14 +571,14 @@ Item {
     id: recoilAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: face; property: "rotation"; to: -14; duration: Style.ms(50); easing.type: Easing.OutQuad }
-      NumberAnimation { target: kick; property: "y"; to: -Style.space(18); duration: Style.ms(50); easing.type: Easing.OutQuad }
-      NumberAnimation { target: face; property: "scale"; to: 1.12; duration: Style.ms(50) }
+      NumberAnimation { target: body; property: "rotation"; to: -14; duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "y"; to: -Style.space(18); duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1.12; duration: Style.ms(50) }
     }
     ParallelAnimation {
-      NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(320); easing.type: Easing.OutBack }
-      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(320); easing.type: Easing.OutBounce }
-      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(320); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "rotation"; to: 0; duration: Style.ms(320); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(320); easing.type: Easing.OutBounce }
+      NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(320); easing.type: Easing.OutBack }
     }
   }
 
@@ -530,9 +590,9 @@ Item {
       loops: 7
       ScriptAction {
         script: {
-          kick.x = (Math.random() - 0.5) * Style.space(24)
-          kick.y = (Math.random() - 0.5) * Style.space(8)
-          root.blink = Math.random() < 0.3 ? 0.4 : 1
+          body.x = (Math.random() - 0.5) * Style.space(24)
+          body.y = (Math.random() - 0.5) * Style.space(8)
+          body.blink = Math.random() < 0.3 ? 0.4 : 1
         }
       }
       PauseAnimation { duration: Style.ms(40) }
@@ -545,12 +605,12 @@ Item {
     id: squeakAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: squash; property: "xScale"; to: 1.22; duration: Style.ms(70); easing.type: Easing.OutQuad }
-      NumberAnimation { target: squash; property: "yScale"; to: 0.78; duration: Style.ms(70); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "xScale"; to: 1.22; duration: Style.ms(70); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "yScale"; to: 0.78; duration: Style.ms(70); easing.type: Easing.OutQuad }
     }
     ParallelAnimation {
-      NumberAnimation { target: squash; property: "xScale"; to: 1; duration: Style.ms(330); easing.type: Easing.OutElastic }
-      NumberAnimation { target: squash; property: "yScale"; to: 1; duration: Style.ms(330); easing.type: Easing.OutElastic }
+      NumberAnimation { target: body; property: "xScale"; to: 1; duration: Style.ms(330); easing.type: Easing.OutElastic }
+      NumberAnimation { target: body; property: "yScale"; to: 1; duration: Style.ms(330); easing.type: Easing.OutElastic }
     }
   }
 
@@ -558,10 +618,10 @@ Item {
   SequentialAnimation {
     id: heartbeatAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: face; property: "scale"; to: 1.08; duration: Style.ms(60); easing.type: Easing.OutQuad }
-    NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(90); easing.type: Easing.InQuad }
-    NumberAnimation { target: face; property: "scale"; to: 1.15; duration: Style.ms(60); easing.type: Easing.OutQuad }
-    NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(180); easing.type: Easing.InQuad }
+    NumberAnimation { target: body; property: "scale"; to: 1.08; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(90); easing.type: Easing.InQuad }
+    NumberAnimation { target: body; property: "scale"; to: 1.15; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(180); easing.type: Easing.InQuad }
   }
 
   // Friday Deploy: the pager rattles.
@@ -570,18 +630,18 @@ Item {
     ScriptAction { script: root.rest() }
     SequentialAnimation {
       loops: 5
-      NumberAnimation { target: face; property: "rotation"; to: 6; duration: Style.ms(30) }
-      NumberAnimation { target: face; property: "rotation"; to: -6; duration: Style.ms(30) }
+      NumberAnimation { target: body; property: "rotation"; to: 6; duration: Style.ms(30) }
+      NumberAnimation { target: body; property: "rotation"; to: -6; duration: Style.ms(30) }
     }
-    NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(40) }
+    NumberAnimation { target: body; property: "rotation"; to: 0; duration: Style.ms(40) }
   }
 
   // Stable Release: a calm nod. Nothing more; that is the point.
   SequentialAnimation {
     id: nodAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: kick; property: "y"; to: Style.space(4); duration: Style.ms(180); easing.type: Easing.InOutSine }
-    NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(220); easing.type: Easing.InOutSine }
+    NumberAnimation { target: body; property: "y"; to: Style.space(4); duration: Style.ms(180); easing.type: Easing.InOutSine }
+    NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(220); easing.type: Easing.InOutSine }
   }
 
   // Quad Core: every core busy, it hums.
@@ -590,38 +650,38 @@ Item {
     ScriptAction { script: root.rest() }
     SequentialAnimation {
       loops: 9
-      NumberAnimation { target: kick; property: "x"; to: Style.space(2); duration: Style.ms(20) }
-      NumberAnimation { target: kick; property: "x"; to: -Style.space(2); duration: Style.ms(20) }
+      NumberAnimation { target: body; property: "x"; to: Style.space(2); duration: Style.ms(20) }
+      NumberAnimation { target: body; property: "x"; to: -Style.space(2); duration: Style.ms(20) }
     }
-    NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(20) }
+    NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(20) }
   }
 
   // Code Review: stamped.
   SequentialAnimation {
     id: stampAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: face; property: "scale"; to: 1.25; duration: Style.ms(110); easing.type: Easing.OutQuad }
-    NumberAnimation { target: face; property: "scale"; to: 0.92; duration: Style.ms(50); easing.type: Easing.InQuad }
-    NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(160); easing.type: Easing.OutBack }
+    NumberAnimation { target: body; property: "scale"; to: 1.25; duration: Style.ms(110); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "scale"; to: 0.92; duration: Style.ms(50); easing.type: Easing.InQuad }
+    NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(160); easing.type: Easing.OutBack }
   }
 
   // Git Bisect: left, right, ever closer to the bad commit.
   SequentialAnimation {
     id: bisectAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: kick; property: "x"; to: -Style.space(16); duration: Style.ms(70); easing.type: Easing.OutQuad }
-    NumberAnimation { target: kick; property: "x"; to: Style.space(8); duration: Style.ms(70); easing.type: Easing.InOutQuad }
-    NumberAnimation { target: kick; property: "x"; to: -Style.space(4); duration: Style.ms(70); easing.type: Easing.InOutQuad }
-    NumberAnimation { target: kick; property: "x"; to: Style.space(2); duration: Style.ms(70); easing.type: Easing.InOutQuad }
-    NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(70); easing.type: Easing.InQuad }
+    NumberAnimation { target: body; property: "x"; to: -Style.space(16); duration: Style.ms(70); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "x"; to: Style.space(8); duration: Style.ms(70); easing.type: Easing.InOutQuad }
+    NumberAnimation { target: body; property: "x"; to: -Style.space(4); duration: Style.ms(70); easing.type: Easing.InOutQuad }
+    NumberAnimation { target: body; property: "x"; to: Style.space(2); duration: Style.ms(70); easing.type: Easing.InOutQuad }
+    NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(70); easing.type: Easing.InQuad }
   }
 
   // Integer Overflow: past the maximum, round it goes.
   SequentialAnimation {
     id: spinAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: face; property: "rotation"; from: 0; to: 360; duration: Style.ms(380); easing.type: Easing.InOutCubic }
-    ScriptAction { script: face.rotation = 0 }
+    NumberAnimation { target: body; property: "rotation"; from: 0; to: 360; duration: Style.ms(380); easing.type: Easing.InOutCubic }
+    ScriptAction { script: body.rotation = 0 }
   }
 
   // DHH: stands tall, then leans in, sure of it.
@@ -629,14 +689,14 @@ Item {
     id: proudAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: -Style.space(10); duration: Style.ms(130); easing.type: Easing.OutQuad }
-      NumberAnimation { target: face; property: "scale"; to: 1.1; duration: Style.ms(130); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "y"; to: -Style.space(10); duration: Style.ms(130); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1.1; duration: Style.ms(130); easing.type: Easing.OutQuad }
     }
-    NumberAnimation { target: face; property: "rotation"; to: 7; duration: Style.ms(100); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "rotation"; to: 7; duration: Style.ms(100); easing.type: Easing.OutQuad }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(180); easing.type: Easing.InOutQuad }
-      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(180); easing.type: Easing.InOutQuad }
-      NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.InOutQuad }
+      NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(180); easing.type: Easing.InOutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(180); easing.type: Easing.InOutQuad }
+      NumberAnimation { target: body; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.InOutQuad }
     }
   }
 
@@ -648,9 +708,9 @@ Item {
       loops: 10
       ScriptAction {
         script: {
-          kick.x = (Math.random() - 0.5) * Style.space(8)
-          kick.y = (Math.random() - 0.5) * Style.space(8)
-          face.rotation = (Math.random() - 0.5) * 6
+          body.x = (Math.random() - 0.5) * Style.space(8)
+          body.y = (Math.random() - 0.5) * Style.space(8)
+          body.rotation = (Math.random() - 0.5) * 6
         }
       }
       PauseAnimation { duration: Style.ms(30) }
@@ -662,10 +722,10 @@ Item {
   SequentialAnimation {
     id: pendulumAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: swing; property: "angle"; to: 8; duration: Style.ms(90); easing.type: Easing.OutSine }
-    NumberAnimation { target: swing; property: "angle"; to: -6; duration: Style.ms(130); easing.type: Easing.InOutSine }
-    NumberAnimation { target: swing; property: "angle"; to: 3; duration: Style.ms(110); easing.type: Easing.InOutSine }
-    NumberAnimation { target: swing; property: "angle"; to: 0; duration: Style.ms(90); easing.type: Easing.InSine }
+    NumberAnimation { target: body; property: "swing"; to: 8; duration: Style.ms(90); easing.type: Easing.OutSine }
+    NumberAnimation { target: body; property: "swing"; to: -6; duration: Style.ms(130); easing.type: Easing.InOutSine }
+    NumberAnimation { target: body; property: "swing"; to: 3; duration: Style.ms(110); easing.type: Easing.InOutSine }
+    NumberAnimation { target: body; property: "swing"; to: 0; duration: Style.ms(90); easing.type: Easing.InSine }
   }
 
   // ThePrimeagen: gone and back before you saw it. Blazingly fast.
@@ -673,13 +733,13 @@ Item {
     id: dashAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "x"; to: Style.space(60); duration: Style.ms(60); easing.type: Easing.InQuad }
-      NumberAnimation { target: root; property: "blink"; to: 0; duration: Style.ms(60) }
+      NumberAnimation { target: body; property: "x"; to: Style.space(60); duration: Style.ms(60); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "blink"; to: 0; duration: Style.ms(60) }
     }
-    ScriptAction { script: kick.x = -Style.space(60) }
+    ScriptAction { script: body.x = -Style.space(60) }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(160); easing.type: Easing.OutBack }
-      NumberAnimation { target: root; property: "blink"; to: 1; duration: Style.ms(100) }
+      NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(160); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "blink"; to: 1; duration: Style.ms(100) }
     }
   }
 
@@ -696,21 +756,21 @@ Item {
     SequentialAnimation {
       loops: 2
       ParallelAnimation {
-        NumberAnimation { target: kick; property: "y"; to: -Style.space(5); duration: Style.ms(70); easing.type: Easing.OutQuad }
-        NumberAnimation { target: face; property: "rotation"; to: -3; duration: Style.ms(70) }
+        NumberAnimation { target: body; property: "y"; to: -Style.space(5); duration: Style.ms(70); easing.type: Easing.OutQuad }
+        NumberAnimation { target: body; property: "rotation"; to: -3; duration: Style.ms(70) }
       }
       ParallelAnimation {
-        NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(70); easing.type: Easing.InQuad }
-        NumberAnimation { target: face; property: "rotation"; to: 0; duration: Style.ms(70) }
+        NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(70); easing.type: Easing.InQuad }
+        NumberAnimation { target: body; property: "rotation"; to: 0; duration: Style.ms(70) }
       }
     }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "x"; from: 0; to: root.edge(true) + 3 * root.width; duration: Style.ms(300); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "x"; from: 0; to: root.edge(true) + 3 * root.width; duration: Style.ms(300); easing.type: Easing.InQuad }
       NumberAnimation { target: wagons; property: "opacity"; to: 1; duration: Style.ms(80) }
     }
-    ScriptAction { script: kick.x = root.edge(false) - root.width }
+    ScriptAction { script: body.x = root.edge(false) - root.width }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(340); easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+      NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(340); easing.type: Easing.OutBack; easing.overshoot: 1.2 }
       NumberAnimation { target: wagons; property: "opacity"; to: 0; duration: Style.ms(300); easing.type: Easing.InQuad }
     }
   }
@@ -721,11 +781,11 @@ Item {
     ScriptAction { script: root.rest() }
     ParallelAnimation {
       NumberAnimation { target: shutter; property: "opacity"; to: 0.85; duration: Style.ms(30) }
-      NumberAnimation { target: face; property: "scale"; to: 1.06; duration: Style.ms(30) }
+      NumberAnimation { target: body; property: "scale"; to: 1.06; duration: Style.ms(30) }
     }
     ParallelAnimation {
       NumberAnimation { target: shutter; property: "opacity"; to: 0; duration: Style.ms(300); easing.type: Easing.OutQuad }
-      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(300); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(300); easing.type: Easing.OutQuad }
     }
   }
 
@@ -737,9 +797,9 @@ Item {
       loops: 7
       ScriptAction {
         script: {
-          face.rotation = (Math.random() - 0.5) * 10
-          kick.x = (Math.random() - 0.5) * Style.space(6)
-          root.blink = Math.random() < 0.4 ? 0.6 : 1
+          body.rotation = (Math.random() - 0.5) * 10
+          body.x = (Math.random() - 0.5) * Style.space(6)
+          body.blink = Math.random() < 0.4 ? 0.6 : 1
         }
       }
       PauseAnimation { duration: Style.ms(35) }
@@ -755,6 +815,7 @@ Item {
     ParallelAnimation {
       NumberAnimation { target: gauge; property: "level"; to: 0.03; duration: Style.ms(300); easing.type: Easing.InQuad }
       NumberAnimation { target: dimmer; property: "opacity"; to: 0.6; duration: Style.ms(300) }
+      NumberAnimation { target: body; property: "yScale"; to: 0.88; duration: Style.ms(300); easing.type: Easing.InQuad }
     }
     SequentialAnimation {
       loops: 2
@@ -766,6 +827,7 @@ Item {
     ParallelAnimation {
       NumberAnimation { target: gauge; property: "opacity"; to: 0; duration: Style.ms(180) }
       NumberAnimation { target: dimmer; property: "opacity"; to: 0; duration: Style.ms(180) }
+      NumberAnimation { target: body; property: "yScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
     }
   }
 
@@ -773,11 +835,11 @@ Item {
   SequentialAnimation {
     id: vanishAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: root; property: "blink"; to: 0; duration: Style.ms(70) }
+    NumberAnimation { target: body; property: "blink"; to: 0; duration: Style.ms(70) }
     PauseAnimation { duration: Style.ms(140) }
     ParallelAnimation {
-      NumberAnimation { target: root; property: "blink"; to: 1; duration: Style.ms(80) }
-      NumberAnimation { target: face; property: "scale"; from: 0.88; to: 1; duration: Style.ms(200); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "blink"; to: 1; duration: Style.ms(80) }
+      NumberAnimation { target: body; property: "scale"; from: 0.88; to: 1; duration: Style.ms(200); easing.type: Easing.OutBack }
     }
   }
 
@@ -785,19 +847,19 @@ Item {
   SequentialAnimation {
     id: offbyAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: kick; property: "x"; to: Style.space(12); duration: Style.ms(50); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "x"; to: Style.space(12); duration: Style.ms(50); easing.type: Easing.OutQuad }
     PauseAnimation { duration: Style.ms(110) }
-    NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+    NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
   }
 
   // Recursion: a zoom into itself, three levels deep, then the return.
   SequentialAnimation {
     id: recurseAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: face; property: "scale"; to: 0.88; duration: Style.ms(60); easing.type: Easing.OutQuad }
-    NumberAnimation { target: face; property: "scale"; to: 0.76; duration: Style.ms(60); easing.type: Easing.OutQuad }
-    NumberAnimation { target: face; property: "scale"; to: 0.64; duration: Style.ms(60); easing.type: Easing.OutQuad }
-    NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
+    NumberAnimation { target: body; property: "scale"; to: 0.88; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "scale"; to: 0.76; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "scale"; to: 0.64; duration: Style.ms(60); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
   }
 
   // Hash Collision: its double rushes in and hits it.
@@ -808,8 +870,8 @@ Item {
     ParallelAnimation {
       NumberAnimation { target: ghost; property: "opacity"; to: 0; duration: Style.ms(150) }
       SequentialAnimation {
-        NumberAnimation { target: kick; property: "x"; to: -Style.space(10); duration: Style.ms(50); easing.type: Easing.OutQuad }
-        NumberAnimation { target: kick; property: "x"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
+        NumberAnimation { target: body; property: "x"; to: -Style.space(10); duration: Style.ms(50); easing.type: Easing.OutQuad }
+        NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
       }
     }
   }
@@ -817,19 +879,15 @@ Item {
   // Split Brain: it splits in two halves pulling apart, then heals.
   SequentialAnimation {
     id: splitAnim
-    ScriptAction { script: { root.rest(); halves.visible = true } }
+    ScriptAction { script: halves.cover(root.drawnActs ? art : face) }
     ParallelAnimation {
-      NumberAnimation { target: leftHalf; property: "x"; to: -Style.space(14); duration: Style.ms(110); easing.type: Easing.OutQuad }
-      NumberAnimation { target: leftHalf; property: "rotation"; to: -6; duration: Style.ms(110); easing.type: Easing.OutQuad }
-      NumberAnimation { target: rightHalf; property: "x"; to: root.width / 2 + Style.space(14); duration: Style.ms(110); easing.type: Easing.OutQuad }
-      NumberAnimation { target: rightHalf; property: "rotation"; to: 6; duration: Style.ms(110); easing.type: Easing.OutQuad }
+      NumberAnimation { target: halves; property: "spread"; to: Style.space(14); duration: Style.ms(110); easing.type: Easing.OutQuad }
+      NumberAnimation { target: halves; property: "tilt"; to: 6; duration: Style.ms(110); easing.type: Easing.OutQuad }
     }
     PauseAnimation { duration: Style.ms(120) }
     ParallelAnimation {
-      NumberAnimation { target: leftHalf; property: "x"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
-      NumberAnimation { target: leftHalf; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
-      NumberAnimation { target: rightHalf; property: "x"; to: root.width / 2; duration: Style.ms(180); easing.type: Easing.OutBack }
-      NumberAnimation { target: rightHalf; property: "rotation"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: halves; property: "spread"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
+      NumberAnimation { target: halves; property: "tilt"; to: 0; duration: Style.ms(180); easing.type: Easing.OutBack }
     }
     ScriptAction { script: halves.visible = false }
   }
@@ -848,13 +906,13 @@ Item {
     id: tileAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: squash; property: "yScale"; to: root.width * 1.05 / root.height; duration: Style.ms(70); easing.type: Easing.OutQuad }
-      NumberAnimation { target: squash; property: "xScale"; to: 1.05; duration: Style.ms(70); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "yScale"; to: root.width * 1.05 / root.height; duration: Style.ms(70); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "xScale"; to: 1.05; duration: Style.ms(70); easing.type: Easing.OutQuad }
     }
     PauseAnimation { duration: Style.ms(140) }
     ParallelAnimation {
-      NumberAnimation { target: squash; property: "yScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
-      NumberAnimation { target: squash; property: "xScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "yScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "xScale"; to: 1; duration: Style.ms(220); easing.type: Easing.OutBack }
     }
   }
 
@@ -863,12 +921,12 @@ Item {
     id: pressAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: Style.space(6); duration: Style.ms(50); easing.type: Easing.OutQuad }
-      NumberAnimation { target: squash; property: "yScale"; to: 0.93; duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "y"; to: Style.space(6); duration: Style.ms(50); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "yScale"; to: 0.93; duration: Style.ms(50); easing.type: Easing.OutQuad }
     }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(140); easing.type: Easing.OutBack }
-      NumberAnimation { target: squash; property: "yScale"; to: 1; duration: Style.ms(140); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(140); easing.type: Easing.OutBack }
+      NumberAnimation { target: body; property: "yScale"; to: 1; duration: Style.ms(140); easing.type: Easing.OutBack }
     }
   }
 
@@ -880,10 +938,10 @@ Item {
       loops: 10
       ScriptAction {
         script: {
-          kick.x = (Math.random() - 0.5) * Style.space(20)
-          kick.y = (Math.random() - 0.5) * Style.space(12)
-          face.rotation = (Math.random() - 0.5) * 18
-          face.scale = 1 + Math.random() * 0.1
+          body.x = (Math.random() - 0.5) * Style.space(20)
+          body.y = (Math.random() - 0.5) * Style.space(12)
+          body.rotation = (Math.random() - 0.5) * 18
+          body.scale = 1 + Math.random() * 0.1
         }
       }
       PauseAnimation { duration: Style.ms(32) }
@@ -896,16 +954,16 @@ Item {
     id: hypeAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: -Style.space(44); duration: Style.ms(200); easing.type: Easing.OutQuad }
-      NumberAnimation { target: face; property: "scale"; to: 1.12; duration: Style.ms(200); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "y"; to: -Style.space(44); duration: Style.ms(200); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1.12; duration: Style.ms(200); easing.type: Easing.OutQuad }
     }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: Style.space(8); duration: Style.ms(180); easing.type: Easing.InQuad }
-      NumberAnimation { target: face; property: "scale"; to: 0.94; duration: Style.ms(180); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "y"; to: Style.space(8); duration: Style.ms(180); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "scale"; to: 0.94; duration: Style.ms(180); easing.type: Easing.InQuad }
     }
     ParallelAnimation {
-      NumberAnimation { target: kick; property: "y"; to: 0; duration: Style.ms(140); easing.type: Easing.OutQuad }
-      NumberAnimation { target: face; property: "scale"; to: 1; duration: Style.ms(140); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(140); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1; duration: Style.ms(140); easing.type: Easing.OutQuad }
     }
   }
 
@@ -915,24 +973,24 @@ Item {
     id: balloonAnim
     ScriptAction { script: root.rest() }
     ParallelAnimation {
-      NumberAnimation { target: lift; property: "y"; to: -Style.space(90); duration: Style.ms(280); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "y"; to: -Style.space(90); duration: Style.ms(280); easing.type: Easing.OutQuad }
       SequentialAnimation {
-        NumberAnimation { target: art; property: "rotation"; to: -8; duration: Style.ms(140); easing.type: Easing.InOutSine }
-        NumberAnimation { target: art; property: "rotation"; to: 6; duration: Style.ms(140); easing.type: Easing.InOutSine }
+        NumberAnimation { target: body; property: "rotation"; to: -8; duration: Style.ms(140); easing.type: Easing.InOutSine }
+        NumberAnimation { target: body; property: "rotation"; to: 6; duration: Style.ms(140); easing.type: Easing.InOutSine }
       }
     }
     ParallelAnimation {
-      NumberAnimation { target: lift; property: "y"; to: Style.space(14); duration: Style.ms(220); easing.type: Easing.InQuad }
-      NumberAnimation { target: art; property: "rotation"; to: 0; duration: Style.ms(220) }
+      NumberAnimation { target: body; property: "y"; to: Style.space(14); duration: Style.ms(220); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "rotation"; to: 0; duration: Style.ms(220) }
     }
-    NumberAnimation { target: lift; property: "y"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
+    NumberAnimation { target: body; property: "y"; to: 0; duration: Style.ms(200); easing.type: Easing.OutBack }
   }
 
   // Bit Twiddling: flipped over, mirror image, and flipped back.
   SequentialAnimation {
     id: flipAnim
     ScriptAction { script: root.rest() }
-    NumberAnimation { target: turn; property: "angle"; from: 0; to: 360; duration: Style.ms(340); easing.type: Easing.InOutQuad }
-    ScriptAction { script: turn.angle = 0 }
+    NumberAnimation { target: body; property: "turn"; from: 0; to: 360; duration: Style.ms(340); easing.type: Easing.InOutQuad }
+    ScriptAction { script: body.turn = 0 }
   }
 }

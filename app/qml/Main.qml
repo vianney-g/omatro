@@ -1156,7 +1156,7 @@ Window {
       if (step.effect === "balance") notice = I18n.tr("Hyprland Dwindle balanced chips and mult")
       var actor = persona ? jokerRepeater.itemAt(actorIndex) : null
       if (actor) {
-        actor.react(persona.motion, persona.text, persona.color)
+        actor.react(persona.motion, persona.text, persona.color, persona.escapes)
         if (persona.sparks) sparks.burst(actor, persona.sparks, 18)
         if (persona.smoke && !Style.sober) smoke.puff(actor)
       }
@@ -1214,35 +1214,35 @@ Window {
   // The text stays when it tells something (a number).
   readonly property var personalities: ({
     segfault: { motion: "glitch", sound: "glitch" },
-    rubber_duck: { motion: "squeak", sound: "squeak" },
-    heartbleed: { motion: "heartbeat", sound: "heartbeat" },
-    friday_deploy: { motion: "alarm", sound: "pager" },
+    rubber_duck: { motion: "squeak", sound: "squeak", escapes: true },
+    heartbleed: { motion: "heartbeat", sound: "heartbeat", escapes: true },
+    friday_deploy: { motion: "alarm", sound: "pager", escapes: true },
     stable_release: { motion: "nod", sound: "stable" },
     quad_core: { motion: "vibrate", sound: "fan" },
-    code_review: { motion: "stamp", sound: "stamp" },
+    code_review: { motion: "stamp", sound: "stamp", escapes: true },
     git_bisect: { motion: "bisect", sound: "bisect" },
-    integer_overflow: { motion: "spin", sound: "overflow" },
-    dhh: { motion: "proud", sound: "ding" },
-    espresso_shot: { motion: "jitter", sound: "sip" },
-    cron_job: { motion: "pendulum", sound: "tick-tock" },
-    the_primeagen: { motion: "dash", sound: "whoosh" },
+    integer_overflow: { motion: "spin", sound: "overflow", escapes: true },
+    dhh: { motion: "proud", sound: "ding", escapes: true },
+    espresso_shot: { motion: "jitter", sound: "sip", escapes: true },
+    cron_job: { motion: "pendulum", sound: "tick-tock", escapes: true },
+    the_primeagen: { motion: "dash", sound: "whoosh", escapes: true },
     release_train: { motion: "depart", sound: "train", smoke: true },
     profile_picture: { motion: "snapshot", sound: "shutter" },
-    hotwire: { motion: "zap", sound: "zap", sparks: "warm" },
-    low_battery: { motion: "drain", sound: "low-battery" },
+    hotwire: { motion: "zap", sound: "zap", sparks: "warm", escapes: true },
+    low_battery: { motion: "drain", sound: "low-battery", escapes: true },
     error404: { motion: "vanish", sound: "not-found" },
     off_by_one: { motion: "offby", sound: "nudge" },
-    recursion: { motion: "recurse", sound: "echo" },
+    recursion: { motion: "recurse", sound: "echo", escapes: true },
     hash_collision: { motion: "collide", sound: "clash" },
-    split_brain: { motion: "split", sound: "split" },
+    split_brain: { motion: "split", sound: "split", escapes: true },
     dark_mode: { motion: "lightsOut", sound: "switch" },
     tiling_manager: { motion: "tile", sound: "snap" },
     systemd: { motion: "nod", sound: "service" },
-    super_key: { motion: "press", sound: "keypress" },
-    two_spaces: { motion: "press", sound: "keypress" },
-    energy_drink: { motion: "fizz", sound: "can" },
-    hype_cycle: { motion: "hype", sound: "hype" },
-    bit_twiddling: { motion: "flip", sound: "bitflip" },
+    super_key: { motion: "press", sound: "keypress", escapes: true },
+    two_spaces: { motion: "press", sound: "keypress", escapes: true },
+    energy_drink: { motion: "fizz", sound: "can", escapes: true },
+    hype_cycle: { motion: "hype", sound: "hype", escapes: true },
+    bit_twiddling: { motion: "flip", sound: "bitflip", escapes: true },
   })
   property int bangs: 0
   function jokerAct(step, index, text, color) {
@@ -1255,7 +1255,7 @@ Window {
       if (step.effect !== "again") return null
       bangs++
       return { text: I18n.tr("Bang!"), color: Colors.warm, sound: "bang-" + Math.min(bangs, 2),
-               motion: "recoil", sparks: "warm" }
+               motion: "recoil", sparks: "warm", escapes: true }
     case "segfault":
       if (step.effect.mult === 0) return { text: I18n.tr("core dumped"), color: Colors.muted,
                                            sound: "core-dumped", motion: "glitch" }
@@ -1295,6 +1295,7 @@ Window {
     act.sound = p.sound
     act.sparks = p.sparks
     act.smoke = p.smoke
+    act.escapes = p.escapes
     return act
   }
 
@@ -2067,7 +2068,7 @@ Window {
                 }
               }
               function flash(text, color) { view.flash(text, color) }
-              function react(motion, text, color) { view.react(motion, text, color) }
+              function react(motion, text, color, escapes) { view.react(motion, text, color, escapes) }
               // The joker at the row's size: its view keeps its full size,
               // scaled down.
               Item {

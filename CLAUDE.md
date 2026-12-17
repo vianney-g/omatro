@@ -179,7 +179,12 @@ than push the play area out.
   act after its personality rather than flash: `Main.jokerAct` gives, for a
   scoring step it is the source of, its text, sound, sparks and motion, which
   `JokerView.react` plays (`motions`: Bang Bang's `recoil`, Segfault's
-  `glitch`…); `Main.personalities` lists the plain ones. Its sound replaces
+  `glitch`…); `Main.personalities` lists the plain ones. Motions animate
+  `JokerView`'s `body`, applied to the card, or to its drawing alone for
+  a joker that stands for a thing or a character (`escapes`: Energy
+  Drink's can, Hype Cycle's balloon), which leaves its card as it acts;
+  one that stands for the card itself (a screen, a window, a place in
+  the row: Dark Mode, Off By One) moves the card. Its sound replaces
   the counter's; its text stays the effect's when that tells a number.
   Jokers keep still at rest: they move only as they act, each motion short
   (about 400 ms) for those that act at every card. A new motion goes in
