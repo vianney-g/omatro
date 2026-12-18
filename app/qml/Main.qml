@@ -433,8 +433,12 @@ Window {
   readonly property string guideStep: guideHidden ? "" : guideDue
   property string guideLast: ""
   onGuideDueChanged: {
-    // The game moved past the step shown: read.
-    if (guideLast !== "" && !guideHidden) guideMarkRead(guideLast)
+    // The game moved past the step shown: read. Once guideDue is done
+    // changing, as marking it read changes what it reads (a binding loop).
+    if (guideLast !== "" && !guideHidden) {
+      var past = guideLast
+      Qt.callLater(function() { root.guideMarkRead(past) })
+    }
     guideLast = guideDue
   }
   function guideMarkRead(step) {
