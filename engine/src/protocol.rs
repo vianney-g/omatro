@@ -355,6 +355,14 @@ impl Session {
         if !changes.is_empty() {
             value["card_changes"] = serde_json::to_value(changes).expect("changes serialize");
         }
+        let exits = self
+            .game
+            .as_mut()
+            .map(Game::take_joker_exits)
+            .unwrap_or_default();
+        if !exits.is_empty() {
+            value["joker_exits"] = serde_json::to_value(exits).expect("exits serialize");
+        }
         translate_response(&mut value, self.lang);
         value.to_string()
     }

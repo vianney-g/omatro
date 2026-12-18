@@ -152,13 +152,41 @@ Item {
     wagons.opacity = 0
     dimmer.opacity = 0
     gauge.opacity = 0
+    gauge.progress = false
+    wiper.height = 0
     halves.visible = false
     halves.spread = 0
     halves.tilt = 0
+    halves.drop = 0
+    halves.opacity = 1
   }
-  // Release Train out of the row, over the other jokers (CardRow's
-  // delegate raises it).
-  readonly property bool travelling: departAnim.running
+  // Release Train out of the row, or one leaving it, over the other jokers
+  // (CardRow's delegate raises it).
+  readonly property bool travelling: departAnim.running || leaving
+
+  // Leaving the row (Main.jokerExit): it plays its way out, `how` naming one
+  // of `exits`, saying `text` meanwhile, then stays gone until the row is
+  // built again from the next state. Eaten, it goes into `toward`.
+  property bool leaving: false
+  property bool gone: false
+  opacity: gone ? 0 : 1
+  property real exitDx: 0
+  readonly property var exits: ({
+    fall: fallAnim, shatter: shatterAnim, eaten: eatenAnim, wipe: wipeAnim, restore: restoreAnim,
+  })
+  function leave(how, text, color, toward) {
+    flashAnim.stop()
+    popupAnim.stop()
+    rest()
+    drawnActs = false
+    leaving = true
+    exitDx = toward ? toward.mapToItem(root, toward.width / 2, 0).x - root.width / 2 : 0
+    popup.text = text || ""
+    popup.color = color || Colors.urgent
+    popup.opacity = 0
+    if (text) exitTextAnim.restart()
+    exits[how].restart()
+  }
 
   // The edition's shadow, under the joker (EditionLayer).
   EditionLayer {
@@ -404,9 +432,12 @@ Item {
     Item {
       id: gauge
       property real level: 1
+      // Distro Hopping's formatting: a progress bar rather than a charge.
+      property bool progress: false
       anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Style.space(16) }
       width: parent.width * 0.62
       height: Style.space(18)
+      z: 1
       opacity: 0
       visible: opacity > 0
       Rectangle {
@@ -423,7 +454,7 @@ Item {
           height: parent.height - Style.space(8)
           width: Math.max(Style.space(2), (parent.width - Style.space(8)) * gauge.level)
           radius: Style.space(1)
-          color: gauge.level > 0.2 ? Colors.accent : Colors.urgent
+          color: gauge.progress || gauge.level > 0.2 ? Colors.accent : Colors.urgent
         }
       }
       Rectangle {
@@ -432,6 +463,18 @@ Item {
         height: parent.height * 0.45
         color: Colors.foreground
       }
+    }
+
+    // Distro Hopping formats it: wiped blank from the top, the gauge over it.
+    Rectangle {
+      id: wiper
+      width: parent.width
+      height: 0
+      radius: Style.cornerRadius
+      color: face.color
+      border.width: face.border.width
+      border.color: face.border.color
+      visible: height > 0
     }
 
     // Profile Picture's camera flash.
@@ -464,6 +507,8 @@ Item {
     property Item source: face
     property real spread: 0
     property real tilt: 0
+    // Stable Release's pieces, falling.
+    property real drop: 0
     // Over what splits, at its place.
     function cover(item) {
       source = item
@@ -476,6 +521,7 @@ Item {
     }
     ShaderEffectSource {
       x: -halves.spread
+      y: halves.drop
       width: halves.width / 2
       height: halves.height
       rotation: -halves.tilt
@@ -486,6 +532,7 @@ Item {
     }
     ShaderEffectSource {
       x: halves.width / 2 + halves.spread
+      y: halves.drop * 0.8
       width: halves.width / 2
       height: halves.height
       rotation: halves.tilt
@@ -527,8 +574,8 @@ Item {
   Text {
     id: popup
     anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: Style.space(6) }
-    // Release Train leaves, what it says stays.
-    transform: Translate { x: root.travelling ? -kick.x : 0 }
+    // Release Train leaves, or it leaves the row: what it says stays.
+    transform: Translate { x: root.travelling ? -kick.x : 0; y: root.leaving ? -kick.y : 0 }
     opacity: 0
     horizontalAlignment: Text.AlignHCenter
     font.family: Style.font.family
@@ -992,5 +1039,102 @@ Item {
     ScriptAction { script: root.rest() }
     NumberAnimation { target: body; property: "turn"; from: 0; to: 360; duration: Style.ms(340); easing.type: Easing.InOutQuad }
     ScriptAction { script: body.turn = 0 }
+  }
+
+  // ---- leaving the row (leave): each ends gone.
+
+  // What it says as it goes, held while it goes.
+  SequentialAnimation {
+    id: exitTextAnim
+    ParallelAnimation {
+      NumberAnimation { target: popup; property: "opacity"; to: 1; duration: Style.ms(60) }
+      NumberAnimation { target: popup; property: "scale"; from: 1.4; to: 1; duration: Style.ms(200); easing.type: Easing.OutBack }
+    }
+    PauseAnimation { duration: Style.ms(1100) }
+    NumberAnimation { target: popup; property: "opacity"; to: 0; duration: Style.ms(250) }
+  }
+
+  // Broken (Beta Release…): it comes loose, hangs a moment, and falls.
+  SequentialAnimation {
+    id: fallAnim
+    NumberAnimation { target: body; property: "rotation"; to: 9; duration: Style.ms(110); easing.type: Easing.OutQuad }
+    NumberAnimation { target: body; property: "rotation"; to: 5; duration: Style.ms(160); easing.type: Easing.InOutSine }
+    PauseAnimation { duration: Style.ms(520) }
+    ParallelAnimation {
+      NumberAnimation { target: body; property: "y"; to: Style.space(420); duration: Style.ms(620); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "rotation"; to: 40; duration: Style.ms(620); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "blink"; to: 0; duration: Style.ms(620); easing.type: Easing.InQuad }
+    }
+    PauseAnimation { duration: Style.ms(450) }
+    ScriptAction { script: root.gone = true }
+  }
+
+  // Stable Release breaking: it trembles, cracks in two, and the pieces fall.
+  SequentialAnimation {
+    id: shatterAnim
+    SequentialAnimation {
+      loops: 5
+      NumberAnimation { target: body; property: "x"; to: Style.space(3); duration: Style.ms(35) }
+      NumberAnimation { target: body; property: "x"; to: -Style.space(3); duration: Style.ms(35) }
+    }
+    NumberAnimation { target: body; property: "x"; to: 0; duration: Style.ms(20) }
+    PauseAnimation { duration: Style.ms(250) }
+    ScriptAction { script: halves.cover(face) }
+    ParallelAnimation {
+      NumberAnimation { target: halves; property: "spread"; to: Style.space(30); duration: Style.ms(900); easing.type: Easing.OutQuad }
+      NumberAnimation { target: halves; property: "tilt"; to: 28; duration: Style.ms(900); easing.type: Easing.OutQuad }
+      NumberAnimation { target: halves; property: "drop"; to: Style.space(420); duration: Style.ms(900); easing.type: Easing.InQuad }
+      NumberAnimation { target: halves; property: "opacity"; to: 0; duration: Style.ms(900); easing.type: Easing.InQuad }
+    }
+    ScriptAction { script: root.gone = true }
+  }
+
+  // Eaten by rm -rf node_modules: drained, then sucked into it (exitDx).
+  SequentialAnimation {
+    id: eatenAnim
+    ScriptAction { script: { gauge.level = 1; gauge.opacity = 1 } }
+    ParallelAnimation {
+      NumberAnimation { target: gauge; property: "level"; to: 0; duration: Style.ms(650); easing.type: Easing.InQuad }
+      NumberAnimation { target: dimmer; property: "opacity"; to: 0.6; duration: Style.ms(650) }
+      NumberAnimation { target: body; property: "yScale"; to: 0.85; duration: Style.ms(650) }
+    }
+    PauseAnimation { duration: Style.ms(150) }
+    ParallelAnimation {
+      NumberAnimation { target: body; property: "x"; to: root.exitDx; duration: Style.ms(380); easing.type: Easing.InBack }
+      NumberAnimation { target: body; property: "scale"; to: 0.08; duration: Style.ms(380); easing.type: Easing.InQuad }
+      NumberAnimation { target: body; property: "xScale"; to: 0.4; duration: Style.ms(380); easing.type: Easing.InQuad }
+    }
+    ScriptAction { script: root.gone = true }
+  }
+
+  // Wiped by Distro Hopping: formatted, blank from the top, then gone.
+  SequentialAnimation {
+    id: wipeAnim
+    ScriptAction { script: { gauge.progress = true; gauge.level = 0; gauge.opacity = 1 } }
+    ParallelAnimation {
+      NumberAnimation { target: gauge; property: "level"; to: 1; duration: Style.ms(1000) }
+      NumberAnimation { target: wiper; property: "height"; to: face.height; duration: Style.ms(1000) }
+    }
+    PauseAnimation { duration: Style.ms(200) }
+    NumberAnimation { target: gauge; property: "opacity"; to: 0; duration: Style.ms(150) }
+    NumberAnimation { target: body; property: "blink"; to: 0; duration: Style.ms(300); easing.type: Easing.InQuad }
+    ScriptAction { script: root.gone = true }
+  }
+
+  // Btrfs Snapshot, spent: a last snapshot, and it fades up and away.
+  SequentialAnimation {
+    id: restoreAnim
+    ParallelAnimation {
+      NumberAnimation { target: shutter; property: "opacity"; to: 0.85; duration: Style.ms(40) }
+      NumberAnimation { target: body; property: "scale"; to: 1.08; duration: Style.ms(40) }
+    }
+    NumberAnimation { target: shutter; property: "opacity"; to: 0; duration: Style.ms(300); easing.type: Easing.OutQuad }
+    PauseAnimation { duration: Style.ms(300) }
+    ParallelAnimation {
+      NumberAnimation { target: body; property: "y"; to: -Style.space(40); duration: Style.ms(650); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "scale"; to: 1.3; duration: Style.ms(650); easing.type: Easing.OutQuad }
+      NumberAnimation { target: body; property: "blink"; to: 0; duration: Style.ms(650); easing.type: Easing.InQuad }
+    }
+    ScriptAction { script: root.gone = true }
   }
 }

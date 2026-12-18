@@ -344,6 +344,7 @@ fn main() {
         QmlFile::from("qml/Smoke.qml"),
         QmlFile::from("qml/Glitch.qml"),
         QmlFile::from("qml/HeatEdge.qml"),
+        QmlFile::from("qml/Rewind.qml"),
         QmlFile::from("qml/Reboot.qml"),
         QmlFile::from("qml/CardView.qml"),
         QmlFile::from("qml/SuitMark.qml"),

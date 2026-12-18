@@ -189,7 +189,10 @@ than push the play area out.
   Jokers keep still at rest: they move only as they act, each motion short
   (about 400 ms) for those that act at every card. A new motion goes in
   `motions`, its sounds in `synth.py` (or Kenney's packs) and
-  `Sounds.levels`.
+  `Sounds.levels`. Jokers that leave the row other than by a sale come in
+  the response's `joker_exits` (`Game::joker_exits`: eaten, wiped, broke,
+  restored); `Main.playJokerExits` plays each way out (`JokerView.leave`,
+  `exits`) over the row as it was, then applies the state.
 - Milestones: a single hand at 10×, 100× or 1000× the blind's target plays,
   in place of the quake, thermal throttling (`HeatEdge`, the score climbing in
   fits), the score overflowing (`Glitch`, through `glitch.frag`, over the

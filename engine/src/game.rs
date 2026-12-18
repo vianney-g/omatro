@@ -722,6 +722,33 @@ pub enum CardChangeKind {
     Discarded,
 }
 
+/// A joker leaving the row by a joker's doing or its own (not sold), so that
+/// the interface can show it go (`Game::take_joker_exits`).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct JokerExit {
+    /// Its place in the row as it leaves, those that left before it gone.
+    pub index: usize,
+    pub joker: Joker,
+    pub why: JokerExitKind,
+    /// The joker that took it out, at its place then (rm -rf node_modules,
+    /// Distro Hopping).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by: Option<usize>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JokerExitKind {
+    /// Destroyed by rm -rf node_modules.
+    Eaten,
+    /// Destroyed by Distro Hopping.
+    Wiped,
+    /// Broken at the end of a blind (Beta Release, Stable Release…).
+    Broke,
+    /// Btrfs Snapshot, gone as it saves a blind.
+    Restored,
+}
+
 /// Something that happened in the game, for the profile: the collection
 /// and the achievements (`Game::take_events`).
 #[derive(Debug, Clone, PartialEq)]
@@ -902,6 +929,9 @@ pub struct Game {
     /// Cards changed since the interface last looked.
     #[serde(skip)]
     card_changes: Vec<CardChange>,
+    /// Jokers gone since the interface last looked.
+    #[serde(skip)]
+    joker_exits: Vec<JokerExit>,
 }
 
 impl Game {
@@ -999,6 +1029,7 @@ impl Game {
             stake,
             first_shop_done: false,
             card_changes: Vec::new(),
+            joker_exits: Vec::new(),
         };
         game.set_up_deck();
         game.starting_deck = game.deck.len();
@@ -1154,6 +1185,11 @@ impl Game {
     /// The cards destroyed, changed or added since the last call.
     pub fn take_card_changes(&mut self) -> Vec<CardChange> {
         std::mem::take(&mut self.card_changes)
+    }
+
+    /// The jokers gone since the last call.
+    pub fn take_joker_exits(&mut self) -> Vec<JokerExit> {
+        std::mem::take(&mut self.joker_exits)
     }
 
     /// Notes a card change; a card met again keeps one entry: added stays
@@ -2051,6 +2087,12 @@ impl Game {
             {
                 let eaten = self.jokers.remove(i + 1);
                 self.jokers[i].counter += 2.0 * eaten.sell_value() as f64;
+                self.joker_exits.push(JokerExit {
+                    index: i + 1,
+                    joker: eaten.joker,
+                    why: JokerExitKind::Eaten,
+                    by: Some(i),
+                });
             }
             i += 1;
         }
@@ -2066,7 +2108,13 @@ impl Game {
                     .collect();
                 if !others.is_empty() {
                     let gone = others[self.command_rng.below(others.len() as u64) as usize];
-                    self.jokers.remove(gone);
+                    let wiped = self.jokers.remove(gone);
+                    self.joker_exits.push(JokerExit {
+                        index: gone,
+                        joker: wiped.joker,
+                        why: JokerExitKind::Wiped,
+                        by: Some(i),
+                    });
                     if gone < i {
                         i -= 1;
                     }
@@ -2416,6 +2464,12 @@ impl Game {
         match snapshot {
             Some(i) if self.score >= self.target() / 4.0 => {
                 self.jokers.remove(i);
+                self.joker_exits.push(JokerExit {
+                    index: i,
+                    joker: Joker::BtrfsSnapshot,
+                    why: JokerExitKind::Restored,
+                    by: None,
+                });
                 self.win_blind();
                 Some("Btrfs Snapshot rolled the blind back to a win.".into())
             }
@@ -2573,11 +2627,20 @@ impl Game {
         };
         let rng = &mut self.round_rng;
         let mut broke_beta = false;
+        let (exits, mut index) = (&mut self.joker_exits, 0);
         self.jokers.retain_mut(|joker| {
             let kept = joker.end_of_blind(end, rng);
-            if !kept {
+            if kept {
+                index += 1;
+            } else {
                 reward.notes.push(format!("{} broke.", joker.joker.name()));
                 broke_beta |= joker.joker == Joker::BetaRelease;
+                exits.push(JokerExit {
+                    index,
+                    joker: joker.joker,
+                    why: JokerExitKind::Broke,
+                    by: None,
+                });
             }
             kept
         });
@@ -4730,12 +4793,20 @@ mod tests {
             })
             .unwrap();
             game.select_blind().unwrap();
+            game.take_joker_exits();
             win(&mut game);
             if game.jokers.is_empty() {
                 break;
             }
         }
         assert!(game.beta_broken);
+        let broke = JokerExit {
+            index: 0,
+            joker: Joker::BetaRelease,
+            why: JokerExitKind::Broke,
+            by: None,
+        };
+        assert_eq!(game.take_joker_exits(), vec![broke]);
         assert_eq!(game.state().reward.unwrap().notes, ["Beta Release broke."]);
         assert!(!game.on_sale(Joker::BetaRelease) && game.on_sale(Joker::StableRelease));
     }
@@ -6223,6 +6294,13 @@ mod tests {
         game.score = game.target() * 0.3;
         game.play(&[0]).unwrap();
         assert_eq!((game.phase, game.jokers.len()), (Phase::Won, 0));
+        let exit = JokerExit {
+            index: 0,
+            joker: Joker::BtrfsSnapshot,
+            why: JokerExitKind::Restored,
+            by: None,
+        };
+        assert_eq!(game.take_joker_exits(), vec![exit]);
         let mut game = playing(1, vec![Joker::BtrfsSnapshot]);
         game.hands_left = 1;
         game.play(&[0]).unwrap();
@@ -6241,14 +6319,28 @@ mod tests {
         );
         assert_eq!(game.jokers.len(), 4);
         assert_eq!(game.jokers[0].counter, 4.0);
+        let eaten = JokerExit {
+            index: 1,
+            joker: Joker::Omakase,
+            why: JokerExitKind::Eaten,
+            by: Some(0),
+        };
+        assert_eq!(game.clone().take_joker_exits(), vec![eaten]);
         assert!(
             game.jokers[2..]
                 .iter()
                 .all(|j| j.joker.rarity() == Rarity::Core)
         );
-        let game = playing(1, vec![Joker::DistroHopping, Joker::Omakase]);
+        let mut game = playing(1, vec![Joker::Omakase, Joker::DistroHopping]);
         assert_eq!(game.jokers.len(), 1);
         assert_eq!(game.jokers[0].counter, 1.5);
+        let wiped = JokerExit {
+            index: 0,
+            joker: Joker::Omakase,
+            why: JokerExitKind::Wiped,
+            by: Some(1),
+        };
+        assert_eq!(game.take_joker_exits(), vec![wiped]);
     }
 
     #[test]

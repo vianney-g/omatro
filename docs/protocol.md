@@ -111,6 +111,12 @@ printf '%s\n' '{"cmd":"new_game","seed":42}' '{"cmd":"play","cards":[0,1]}' | ca
   `added`, or `discarded` when The OOM Killer throws it out of the hand), the `card`
   as it is now (as it was, once destroyed) and, for a copy, the id of the card it
   copies (`from`). Cards drawn, played or discarded by the player are not changes.
+- Any response may carry `joker_exits`: the jokers that left the row other than
+  by a sale, in order, each with its `index` in the row as it left (those gone
+  before it already out), its `joker` id, `why` (`eaten` by rm -rf node_modules,
+  `wiped` by Distro Hopping, `broke` at the end of a blind, `restored` for Btrfs
+  Snapshot saving a blind) and, for the first two, `by`: the place of the joker
+  that did it, at that moment.
 - `{"event":"glossary","terms":[…]}` after `glossary`: each term's `name`, `kind`
   (`edition`, `pull request`, `joker · AUR`…) and `description` (empty for hand
   types, listed only so that a shorter name never matches inside them).

@@ -29,6 +29,8 @@ Item {
     "nudge": 0.6, "echo": 0.55, "clash": 0.85,
     "split": 0.45, "switch": 1, "snap": 0.75, "service": 0.3, "keypress": 0.8, "can": 0.75,
     "hype": 0.3, "bitflip": 0.3,
+    // Jokers leaving the row (Main.jokerExit).
+    "rewind": 0.6, "shatter": 0.45, "beta-ended": 0.25, "slurp": 0.7, "format": 1,
     // Milestones (Main.playMilestone).
     "throttle": 0.8, "wraparound": 0.6, "reboot": 0.7,
   })

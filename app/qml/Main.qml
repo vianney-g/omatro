@@ -53,8 +53,11 @@ Window {
       else showNews(r.news)
     }
     var changes = r.card_changes || []
+    var exits = r.joker_exits || []
     if (r.state) showDeckChanges(changes, r.state)
-    if (r.event === "state") applyChangedState(r.state, changes)
+    if (r.event === "state" && exits.length && game !== null)
+      playJokerExits(exits, r.state, function() { applyChangedState(r.state, changes) })
+    else if (r.event === "state") applyChangedState(r.state, changes)
     else if (r.event === "collection") {
       collection = r.collection
       // Never played a hand: the guide is on.
@@ -62,7 +65,7 @@ Window {
         settings.guideState = r.collection.stats.hands_played > 0 ? "off" : "on"
     }
     else if (r.event === "preview") showPreview(r)
-    else if (r.event === "scored") startScoring(r, changes)
+    else if (r.event === "scored") startScoring(r, changes, exits)
     else if (r.event === "error") notice = r.message
     else if (r.event === "glossary") Hints.terms = r.terms
     else if (r.event === "language") {
@@ -272,7 +275,7 @@ Window {
     heardHeat = fireHeat
   }
 
-  readonly property bool busy: scoring !== null || changing
+  readonly property bool busy: scoring !== null || changing || exiting
   readonly property bool playing: game !== null && game.phase === "playing" && !busy
   readonly property bool shopping: game !== null && game.phase === "shop" && !busy
   readonly property bool choosing: game !== null && game.phase === "blind_select"
@@ -1061,10 +1064,11 @@ Window {
   // ---- score animation ---------------------------------------------------
   // The played cards move to the table, then each breakdown step (card or
   // joker) bounces and updates chips × mult.
-  function startScoring(r, changes) {
+  function startScoring(r, changes, exits) {
     finishCardChanges()
     stopLevelUps()
     scoringChanges = changes
+    scoringExits = exits
     changesShown = false
     turnedOver = false
     // Where each played card was, to fly from there, and its face then.
@@ -1187,24 +1191,163 @@ Window {
     } else if (!changesShown && playCardChanges(scoringChanges)) {
       changesShown = true
       stepTimer.interval = cardChangesTime
-    } else {
+    } else if (scoringExits.length) {
+      // Jokers leaving (Btrfs Snapshot saving the blind, Beta Release
+      // breaking) go before the state comes.
       stepTimer.stop()
-      notice = I18n.tr("{hand}: {points} points", { hand: scoring.hand_name, points: Labels.number(scoring.total) })
-        + (scoring.notes.length ? " · " + scoring.notes.join(" ") : "")
-      var s = pendingState
-      scoring = null
-      pendingState = null
-      showTotal = false
-      applyState(s)
-      showAddedCards(scoringChanges)
-      scoringChanges = []
-      if (s.phase === "playing") sound("draw")
-      if (pendingNews.length) {
-        showNews(pendingNews)
-        pendingNews = []
-      }
-      fireOut.restart()
+      var exits = scoringExits
+      scoringExits = []
+      playJokerExits(exits, pendingState, finishScoring)
+    } else finishScoring()
+  }
+  function finishScoring() {
+    stepTimer.stop()
+    notice = I18n.tr("{hand}: {points} points", { hand: scoring.hand_name, points: Labels.number(scoring.total) })
+      + (scoring.notes.length ? " · " + scoring.notes.join(" ") : "")
+    var s = pendingState
+    scoring = null
+    pendingState = null
+    showTotal = false
+    applyState(s)
+    showAddedCards(scoringChanges)
+    scoringChanges = []
+    if (s.phase === "playing") sound("draw")
+    if (pendingNews.length) {
+      showNews(pendingNews)
+      pendingNews = []
     }
+    fireOut.restart()
+  }
+
+  // ---- jokers leaving the row (the response's joker_exits): each plays
+  // its way out over the row as it was, one after the other, then the next
+  // state comes (`done`). An exit's index counts the jokers still there.
+  property var scoringExits: []
+  property bool exiting: false
+  property var exitQueue: []
+  property var exitGone: []      // places of the row as it was, gone
+  property var exitNext: null    // the state they wait with
+  property var exitDone: null
+  function playJokerExits(exits, next, done) {
+    exitQueue = exits.slice()
+    exitGone = []
+    exitNext = next
+    exitDone = done
+    exiting = true
+    nextJokerExit()
+  }
+  // The place in the row as it was of the index-th joker still there.
+  function exitPlace(index) {
+    var k = -1
+    for (var p = 0; p < jokerRepeater.count; p++) {
+      if (exitGone.indexOf(p) >= 0) continue
+      if (++k === index) return p
+    }
+    return -1
+  }
+  function nextJokerExit() {
+    if (exitQueue.length === 0) {
+      exiting = false
+      var done = exitDone
+      exitDone = null
+      exitNext = null
+      done()
+      return
+    }
+    var e = exitQueue[0]
+    exitQueue = exitQueue.slice(1)
+    var place = exitPlace(e.index)
+    var by = e.by !== undefined ? exitPlace(e.by) : -1
+    // A joker made by the same command (Transitive Dependencies) was
+    // never shown: it just isn't there.
+    if (place < 0 || game.jokers[place].id !== e.joker) { nextJokerExit(); return }
+    exitGone = exitGone.concat([place])
+    exitTimer.interval = jokerExit(e, jokerRepeater.itemAt(place), by >= 0 ? jokerRepeater.itemAt(by) : null,
+      by >= 0 ? game.jokers[by].id : "")
+    exitTimer.restart()
+  }
+  Timer {
+    id: exitTimer
+    onTriggered: root.nextJokerExit()
+  }
+  // What the joker that did it gives now (rm -rf node_modules' mult,
+  // Distro Hopping's ×mult), from the next state.
+  function bonusAfter(id) {
+    var same = exitNext ? exitNext.jokers.filter(function(j) { return j.id === id }) : []
+    return same.length === 1 && same[0].bonus ? same[0].bonus.text : ""
+  }
+  // Plays a joker's way out; how long it takes.
+  function jokerExit(e, view, actor, actorId) {
+    if (e.why === "eaten") {
+      view.leave("eaten", I18n.tr("−2 GB"), Colors.urgent, actor)
+      sound("slurp")
+      if (actor) exitActs(actor, "squeak", bonusAfter(actorId), Colors.urgent, Style.ms(1180))
+      return Style.ms(1900)
+    }
+    if (e.why === "wiped") {
+      view.leave("wipe", I18n.tr("Formatting…"), Colors.accent)
+      sound("format")
+      if (actor) exitActs(actor, "stamp", bonusAfter(actorId), Colors.urgent, Style.ms(1700))
+      return Style.ms(2300)
+    }
+    if (e.why === "restored") {
+      view.leave("restore")
+      sound("rewind")
+      rewind.start()
+      scoreRewind.to = exitNext ? exitNext.score : shownScore
+      scoreRewind.restart()
+      showNews([{ kind: "alert", title: I18n.tr("Snapshot restored"), name: I18n.tr("Blind rolled back to a win"), text: "" }])
+      return Style.ms(1900)
+    }
+    if (e.joker === "stable_release") {
+      view.leave("shatter")
+      sound("shatter")
+      regressionAnim.restart()
+      quakeLater.restart()
+      showNews([{ kind: "alert", title: I18n.tr("Unexpected regression"), name: I18n.tr("in a stable release, somehow"), text: "" }])
+      return Style.ms(2600)
+    }
+    var beta = e.joker === "beta_release"
+    view.leave("fall", beta ? I18n.tr("Beta ended.\nThanks for testing!") : "", Colors.muted)
+    sound(beta ? "beta-ended" : "card-break")
+    return Style.ms(beta ? 2300 : 1900)
+  }
+  // The joker that did it acts, a moment later.
+  function exitActs(actor, motion, text, color, delay) {
+    exitActTimer.actor = actor
+    exitActTimer.motion = motion
+    exitActTimer.text = text
+    exitActTimer.color = color
+    exitActTimer.interval = delay
+    exitActTimer.restart()
+  }
+  Timer {
+    id: exitActTimer
+    property var actor: null
+    property string motion: ""
+    property string text: ""
+    property color color: "white"
+    onTriggered: if (actor) {
+      actor.react(motion, text, color, false)
+      root.sound(motion === "stamp" ? "stamp" : "mult")
+    }
+  }
+  // Btrfs Snapshot: the blind score runs back to nothing and up again (the
+  // throttling's flag keeps its Behavior out of the way).
+  SequentialAnimation {
+    id: scoreRewind
+    property real to: 0
+    ScriptAction { script: root.scoreStutters = true }
+    NumberAnimation { target: root; property: "shownScore"; to: 0; duration: Style.ms(650); easing.type: Easing.InQuad }
+    PauseAnimation { duration: Style.ms(150) }
+    NumberAnimation { target: root; property: "shownScore"; to: scoreRewind.to; duration: Style.ms(650); easing.type: Easing.OutCubic }
+    ScriptAction { script: root.scoreStutters = false }
+  }
+  // Stable Release breaks: the screen darkens, and shakes as it cracks.
+  Timer {
+    id: quakeLater
+    interval: Style.ms(450)
+    onTriggered: root.quake(3)
   }
 
   // ---- jokers' personalities: a joker acting its own way rather than
@@ -2069,6 +2212,7 @@ Window {
               }
               function flash(text, color) { view.flash(text, color) }
               function react(motion, text, color, escapes) { view.react(motion, text, color, escapes) }
+              function leave(how, text, color, toward) { view.leave(how, text, color, toward) }
               // The joker at the row's size: its view keeps its full size,
               // scaled down.
               Item {
@@ -2113,6 +2257,9 @@ Window {
                 visible: root.jokerControls
                 enabled: root.jokersEditable
                 compact: true
+                // Gone with its joker, as it leaves the row.
+                opacity: view.leaving ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: 150 } }
                 // Narrowed, the price alone.
                 text: jokerRow.cardWidth < Style.space(95) ? Labels.money(modelData.sell_value)
                   : I18n.tr("Sell {money}", { money: Labels.money(modelData.sell_value) })
@@ -2716,6 +2863,25 @@ Window {
     HeatEdge {
       id: heatEdge
       anchors.fill: parent
+    }
+    // Btrfs Snapshot saving a lost blind: the screen rewinds.
+    Rewind {
+      id: rewind
+      anchors.fill: parent
+    }
+    // Stable Release breaking: the screen darkens a moment.
+    Rectangle {
+      id: regression
+      anchors.fill: parent
+      color: "black"
+      opacity: 0
+      visible: opacity > 0
+    }
+    SequentialAnimation {
+      id: regressionAnim
+      NumberAnimation { target: regression; property: "opacity"; to: 0.45; duration: Style.ms(350) }
+      PauseAnimation { duration: Style.ms(1100) }
+      NumberAnimation { target: regression; property: "opacity"; to: 0; duration: Style.ms(700) }
     }
 
     // ---- the draw pile, bottom right, beside the buttons: a click shows

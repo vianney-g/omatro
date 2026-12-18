@@ -548,3 +548,57 @@ write("hype", mix((0, [0.8 * v for v in sweep(300, 1600, 0.22, decay=1)]),
 # Bit Twiddling: bits flipping.
 write("bitflip", mix(*[(0.035 * k, [0.5 * v for v in tone(f, 0.03, decay=60, wave_shape="square")])
                        for k, f in enumerate((1760, 880, 1760, 2640))]))
+
+# Jokers leaving the row (Main.jokerExit).
+
+
+def trombone(n, seconds, vibrato=0.0):
+    """A muted brass note: a few odd harmonics, a soft attack, a wobble."""
+    out, phase = [], 0.0
+    count = int(seconds * RATE)
+    for i in range(count):
+        t = i / RATE
+        f = note(n) * (1 + vibrato * math.sin(2 * math.pi * 5.5 * t) * min(1.0, t / 0.25))
+        phase += 2 * math.pi * f / RATE
+        v = math.sin(phase) + 0.45 * math.sin(3 * phase) + 0.2 * math.sin(5 * phase)
+        env = min(1.0, t / 0.03) * min(1.0, (count - i) / (0.06 * RATE))
+        out.append(v * env)
+    return out
+
+
+# Btrfs Snapshot: a tape rewinding, chirps rushing backwards over the hiss.
+random.seed(91)
+rewind = [(0, [0.3 * v for v in noise_band(1.0, 4000, 2500, q=0.4, env=lambda x: math.sin(math.pi * x))])]
+t = 0.0
+while t < 0.9:
+    f = random.uniform(1500, 3200)
+    rewind.append((t, [0.45 * v for v in sweep(f, f * 0.6, 0.05, decay=30)]))
+    t += 0.035 + 0.04 * (1 - t / 0.9)
+write("rewind", mix(*rewind))
+
+# Stable Release breaking: a long glass shatter over a deep boom, the
+# pieces tinkling down.
+random.seed(92)
+glass = [random.uniform(-1, 1) * math.exp(-6 * i / RATE) for i in range(int(0.8 * RATE))]
+write("shatter", mix((0, [0.6 * v for v in glass]), (0, boom(1.2, f0=80, f1=30, drive=2.5)),
+                     *[(0.1 + 0.09 * k + random.uniform(0, 0.04),
+                        [0.25 * v for v in tone(random.uniform(2500, 4200), 0.25, decay=18, wave_shape="bell")])
+                       for k in range(8)]))
+
+# Beta Release breaking: the sad trombone, wah wah wah waaah.
+write("beta-ended", mix((0, trombone(55, 0.3)), (0.32, trombone(54, 0.3)), (0.64, trombone(53, 0.3)),
+                        (0.96, trombone(52, 0.9, vibrato=0.02))))
+
+# rm -rf node_modules: a vacuum sucking it in, then a pop.
+random.seed(93)
+write("slurp", mix((0, noise_band(0.7, 300, 3500, q=0.25, env=lambda x: x ** 1.5)),
+                   (0.68, thump(0.1, 700, 200, 40))))
+
+# Distro Hopping: a disk formatting, the heads chattering over a hum.
+random.seed(94)
+chatter = [(0, [0.15 * v for v in tone(120, 1.1, decay=1)])]
+t = 0.0
+while t < 1.0:
+    chatter.append((t, [0.6 * v for v in click(0.012, 500)]))
+    t += random.choice((0.02, 0.03, 0.05, 0.08))
+write("format", mix(*chatter))
